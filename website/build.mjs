@@ -9,6 +9,7 @@ import { faq, features, howtos, machines, nav, site } from "./src/data.mjs";
 import { comparisons, others, sienciRecs } from "./src/compare.mjs";
 import { docSections, docs } from "./src/docs.mjs";
 import { accountPages } from "./src/account.mjs";
+import { betaPage } from "./src/beta.mjs";
 import { pricingPage } from "./src/pricing.mjs";
 import { legalPages } from "./src/legal.mjs";
 
@@ -884,6 +885,7 @@ docPages();
 pricingPage({ layout, at, href, asset, esc });
 legalPages({ layout, at, esc });
 accountPages({ layout, at, href, asset, esc });
+betaPage({ layout, at, href, asset, esc });
 notFound();
 
 await rm(OUT, { recursive: true, force: true });

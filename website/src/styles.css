@@ -560,3 +560,8 @@ a.card:hover { border-color: #d9d5ce; transform: translateY(-2px); box-shadow: 0
 
 .card__img--photo { background: #fff; aspect-ratio: 4 / 3; }
 .card__img--photo img { object-fit: contain; object-position: center; }
+
+/* Beta sign-up (/beta/): reuses the onboarding wizard styles */
+.beta__done { display: grid; gap: 8px; padding: 32px 0 8px; }
+.beta__done h2 { font-size: 28px; letter-spacing: -0.02em; margin: 0; }
+.beta__fine { margin: 40px 0 0; font-size: 13px; color: var(--ink-3); }
