@@ -19,16 +19,6 @@
       .then((t) => [...t.matchAll(/^- \[([^\]]+)\]\(([^)]+)\): (.*)$/gm)].map((m) => ({ title: m[1], url: m[2].replace(/index\.md$/, ""), description: m[3] })));
     return index;
   };
-  const DOWNLOADS = {
-    windows: "/download/windows",
-    "mac-apple-silicon": "/download/mac-apple-silicon",
-    "mac-intel": "/download/mac-intel",
-    "linux-appimage": "/download/linux-appimage",
-    "linux-deb": "/download/linux-deb",
-    "raspberry-pi-64bit": "/download/raspberry-pi-deb",
-    "raspberry-pi-32bit": "/download/raspberry-pi-32bit-deb",
-  };
-
   const tools = [
     {
       name: "search_carvcam_docs",
@@ -55,12 +45,10 @@
     },
     {
       name: "get_carvcam_download",
-      description: "Get the download link for the latest CarvCAM desktop installer for an operating system.",
-      inputSchema: { type: "object", properties: { platform: { type: "string", enum: Object.keys(DOWNLOADS), description: "Operating system and chip" } }, required: ["platform"] },
-      async execute({ platform }) {
-        const p = DOWNLOADS[platform];
-        if (!p) return text(`Unknown platform. Use one of: ${Object.keys(DOWNLOADS).join(", ")}.`);
-        return text(`${location.origin}${p}\nAfter installing, sign in with a free CarvCAM account (${location.origin}/signup/). New accounts get 7 days of Pro, no card.`);
+      description: "Download availability. CarvCAM is in private beta, so downloads are closed; this returns the beta waitlist link.",
+      inputSchema: { type: "object", properties: {} },
+      async execute() {
+        return text(`CarvCAM is in private beta: downloads and the web app are closed for now. Join the beta waitlist: ${location.origin}/beta/`);
       },
     },
     {

@@ -2,7 +2,7 @@
 // netlify/functions/mcp.mts (it runs the CAM engine).
 //   GET  /api/search?q=  pages matching a query (from llms.txt)
 //   GET  /api/page?path= a page as Markdown
-//   GET  /api/downloads  installer links
+//   GET  /api/downloads  download status (closed during the beta) and the waitlist link
 //   GET  /api/health     status
 //   GET  /api/openapi.json
 // All data comes from the static site itself (llms.txt and the index.md next to every page).
@@ -14,15 +14,8 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "content-type, accept, mcp-protocol-version, mcp-session-id",
 };
-const DOWNLOADS: Record<string, string> = {
-  windows: "/download/windows",
-  "mac-apple-silicon": "/download/mac-apple-silicon",
-  "mac-intel": "/download/mac-intel",
-  "linux-appimage": "/download/linux-appimage",
-  "linux-deb": "/download/linux-deb",
-  "raspberry-pi-64bit": "/download/raspberry-pi-deb",
-  "raspberry-pi-32bit": "/download/raspberry-pi-32bit-deb",
-};
+// Beta mode: installers are closed, so agents are sent to the waitlist.
+const WAITLIST = "/beta/";
 
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body, null, 2), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", ...extra } });
@@ -48,7 +41,7 @@ async function page(origin: string, path: string): Promise<string | null> {
   const r = await fetch(`${origin}${p}index.md`);
   return r.ok && (r.headers.get("content-type") ?? "").includes("markdown") ? await r.text() : null;
 }
-const downloads = (origin: string) => Object.fromEntries(Object.entries(DOWNLOADS).map(([k, v]) => [k, origin + v]));
+const downloads = (origin: string) => ({ available: false, message: "CarvCAM is in private beta: downloads and the web app are closed. Join the beta waitlist.", waitlist: origin + WAITLIST });
 
 // ---------------------------------------------------------------- REST
 function openapi(origin: string) {
@@ -61,7 +54,7 @@ function openapi(origin: string) {
     paths: {
       "/search": get("Search pages and docs", [q("q", "Search words")]),
       "/page": get("A page as Markdown", [q("path", "Path on carvcam.com, e.g. /docs/connect/")]),
-      "/downloads": get("Installer links for every platform"),
+      "/downloads": get("Download status (closed during the private beta) and the waitlist link"),
       "/health": get("Service status"),
     },
   };

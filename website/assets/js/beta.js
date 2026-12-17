@@ -38,7 +38,7 @@ if (form) {
       d.setAttribute("aria-current", j === at ? "step" : "false");
     });
     back.hidden = at === 0;
-    next.textContent = at === steps.length - 1 ? "Apply" : "Continue";
+    next.textContent = at === steps.length - 1 ? "Join the waitlist" : "Continue";
     $("[data-count]", form).textContent = `Step ${at + 1} of ${steps.length}`;
     say("");
   };
@@ -72,7 +72,7 @@ if (form) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       next.disabled = false;
-      next.textContent = "Apply";
+      next.textContent = "Join the waitlist";
       say("Something went wrong sending your answers. Please try again in a moment.");
     }
   });

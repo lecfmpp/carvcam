@@ -1,4 +1,4 @@
-// Builds the static site into dist/: home page, download, hubs and one page per machine, feature,
+// Builds the static site into dist/: home page, hubs and one page per machine, feature,
 // comparison and guide, plus sitemap.xml, robots.txt and structured data (JSON-LD).
 //   node build.mjs            → clean links (/features/v-carve/) for publishing
 //   node build.mjs --preview  → links to index.html, to open without a server
@@ -37,9 +37,6 @@ const shot = (name, alt, { eager = false, cls = "shot" } = {}) =>
 // Looping clip (simulated screen recording): light as a video, behaves like a GIF. Only loads near the viewport.
 const clip = (name, alt) =>
   `<div class="shot shot--video"><video class="lazyclip" muted loop playsinline preload="none" width="1280" height="800" poster="${asset(`/assets/video/feature-${name}-poster.webp`)}" data-src="${asset(`/assets/video/feature-${name}.mp4`)}" aria-label="${esc(alt)}"></video></div>`;
-const ICON_LINUX = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c-2.2 0-3.6 1.9-3.6 4.5 0 1.3.3 2.3-.6 3.6C6.4 12 5 14 5 16.6c0 .7.1 1.3.4 1.9-.9.4-1.9.9-1.9 1.8 0 1.2 2.2 1.2 3.6 1.4 1 .1 1.8.3 2.6.3.9 0 1.5-.4 2.3-.4s1.4.4 2.3.4c.8 0 1.6-.2 2.6-.3 1.4-.2 3.6-.2 3.6-1.4 0-.9-1-1.4-1.9-1.8.3-.6.4-1.2.4-1.9 0-2.6-1.4-4.6-2.8-6.5-.9-1.3-.6-2.3-.6-3.6C15.6 3.9 14.2 2 12 2Zm-1.6 4.2c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1Zm3.2 0c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1ZM12 9.4c.9 0 2 .5 2 .9s-1.1 1.1-2 1.1-2-.7-2-1.1.9-.9 2-.9Z"/></svg>`;
-const ICON_WIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zM11.5 4.4 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.4z"/></svg>`;
-const ICON_APPLE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></svg>`;
 const cell = (v) => (v === "yes" ? '<span class="yes">✓ Yes</span>' : v === "no" ? '<span class="no">— No</span>' : v === "part" ? '<span class="part">Partly</span>' : esc(v));
 
 // Visiflow (session recordings, heatmaps and funnels) on every page. The key is public, like an analytics ID.
@@ -48,14 +45,12 @@ const VISIFLOW = PREVIEW
   ? ""
   : `<script>window.rastro=window.rastro||function(){(rastro.q=rastro.q||[]).push(arguments)};</script>
 <script async src="https://upgmfqoichsowzqlrive.supabase.co/functions/v1/rastro-ingest/s.js?k=rs_5b3b7960ac48ebac5b"></script>`;
-// Funnel events: download clicks (with the system the button serves at click time) and "Use online" clicks.
+// Funnel events: clicks on the waitlist buttons (and which button it was).
 const VISIFLOW_EVENTS = `<script>document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest("a[href]");
   if (!a || !window.rastro) return;
   const u = a.getAttribute("href");
-  const dl = u.match(/\\/download\\/([a-z0-9-]+)/);
-  if (dl) rastro("track", "download_clicado", { sistema: dl[1], botao: a.dataset.dl || "pagina" });
-  else if (u.startsWith(${JSON.stringify(site.webApp)})) rastro("track", "usar_online_clicado");
+  if (/\\/beta\\/?(\\?|#|$)/.test(u) && a.dataset.wl) rastro("track", "waitlist_clicado", { botao: a.dataset.wl });
 }, true);
 // Signed-in visitors (Supabase session in this browser): identify them on every page.
 try {
@@ -100,12 +95,11 @@ ${ld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script
 <header class="hdr"><div class="wrap">
 <a class="logo" href="${href("/")}" aria-label="CarvCAM home"><img src="${asset("/assets/carvcam-icon.svg")}" alt="" width="28" height="28"><span class="wordmark">Carv<span>CAM</span></span></a>
 <nav class="nav" aria-label="Main">${navHtml}</nav>
-<a class="hdr__login hdr__web" href="${site.webApp}">Use online</a>
 <a class="hdr__login hdr__acct" href="${href("/login/")}">Log in</a>
-<a class="btn btn--primary" data-dl="short" href="${site.downloads.windows}"><span>Download</span></a>
+<a class="btn btn--primary" data-wl="header" href="${href(site.waitlist)}"><span>Join the waitlist</span></a>
 <button class="hdr__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
 </div>
-<nav class="mnav" id="mnav" aria-label="Menu" hidden><div class="wrap">${navHtml}<hr><a class="mnav__web" href="${site.webApp}">Use online <small>in your browser</small></a><a class="hdr__acct" href="${href("/login/")}">Log in</a></div></nav>
+<nav class="mnav" id="mnav" aria-label="Menu" hidden><div class="wrap">${navHtml}<hr><a class="hdr__acct" href="${href("/login/")}">Log in</a></div></nav>
 </header>
 <main id="main">
 ${crumbs ? `<div class="wrap" style="padding-top:28px">${crumbHtml}</div>` : ""}
@@ -120,27 +114,6 @@ ${footer()}
   m.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !m.hidden) { set(false); b.focus(); } });
   matchMedia("(min-width: 1081px)").addEventListener("change", (e) => e.matches && set(false));
-})();</script>
-<script>(() => {
-  // Download buttons: Windows by default; on Linux they become the AppImage (or the Pi .deb on ARM); on Mac the
-  // Apple Silicon or Intel .dmg when the browser tells the chip (Chrome, Edge), otherwise the Mac section of the
-  // downloads page, where the person picks the chip (Safari and Firefox report every Mac as Intel).
-  // Only the long "Download for …" buttons carry an OS logo, and it always matches the file they download.
-  const ua = navigator.userAgent, linux = /Linux/.test(ua) && !/Android|CrOS/.test(ua), mac = /Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua) && navigator.maxTouchPoints < 2;
-  if (!linux && !mac) return;
-  const pi = /aarch64|arm64|armv7|armhf/.test(ua);
-  const set = (href, icon) => document.querySelectorAll("a[data-dl]").forEach((a) => {
-    const long = a.dataset.dl === "long", svg = a.querySelector("svg"), label = a.querySelector("span");
-    a.href = href;
-    if (svg) icon ? (svg.outerHTML = icon) : svg.remove();
-    label.textContent = long ? (pi ? "Download for Raspberry Pi" : linux ? "Download for Linux" : "Download for Mac") : "Download";
-  });
-  if (linux) return set(/aarch64|arm64/.test(ua) ? ${JSON.stringify(site.downloads.piDeb)} : /armv7|armhf/.test(ua) ? ${JSON.stringify(site.downloads.pi32Deb)} : ${JSON.stringify(site.downloads.appimage)}, pi ? "" : ${JSON.stringify(ICON_LINUX)});
-  set(${JSON.stringify(href(site.download + "#mac"))}, ${JSON.stringify(ICON_APPLE)});
-  if (navigator.userAgentData?.platform === "macOS") navigator.userAgentData.getHighEntropyValues(["architecture"]).then((h) => {
-    if (h.architecture === "arm") set(${JSON.stringify(site.downloads.macArm)}, ${JSON.stringify(ICON_APPLE)});
-    else if (h.architecture === "x86") set(${JSON.stringify(site.downloads.macIntel)}, ${JSON.stringify(ICON_APPLE)});
-  }).catch(() => {});
 })();</script>
 ${VISIFLOW_EVENTS}
 </body>
@@ -185,7 +158,7 @@ function footer() {
   return `<footer class="ftr"><div class="wrap">
 <div class="ftr__top">
 <div class="ftr__brand"><a class="logo" href="${href("/")}"><img src="${asset("/assets/carvcam-icon.svg")}" alt="" width="28" height="28"><span class="wordmark">Carv<span>CAM</span></span></a><p>Design, prepare and carve on your LongMill or AltMill. One app, start to finished piece.</p></div>
-${col("Product", [["How it works", "/#how"], ["Features", "/features/"], ["Download", "/download/"], ["Pricing", "/pricing/"], ["Docs", "/docs/"], ["Quickstart", "/docs/quickstart/"], ["Best software for LongMill", "/best-cnc-software-for-longmill/"]])}
+${col("Product", [["How it works", "/#how"], ["Features", "/features/"], ["Join the waitlist", "/beta/"], ["Pricing", "/pricing/"], ["Docs", "/docs/"], ["Quickstart", "/docs/quickstart/"], ["Best software for LongMill", "/best-cnc-software-for-longmill/"]])}
 ${col("Machines", machines.map((m) => [esc(m.name), `/machines/${m.slug}/`]))}
 ${col("Compare", comparisons.map((c) => [`<span class="ftr__long">CarvCAM </span>vs ${esc(c.name)}`, `/compare/carvcam-vs-${c.slug}/`]))}
 ${col("Learn", howtos.slice(0, 4).map((h) => [esc(h.short), `/learn/${h.slug}/`]))}
@@ -194,10 +167,10 @@ ${col("Learn", howtos.slice(0, 4).map((h) => [esc(h.short), `/learn/${h.slug}/`]
 </div></footer>`;
 }
 
-const downloadCta = (center = false) => `<div class="cta"${center ? ' style="justify-content:center"' : ""}>
-<a class="btn btn--accent btn--lg" data-dl="long" href="${site.downloads.windows}">${ICON_WIN}<span>Download for Windows</span></a>
-<a class="btn btn--ghost btn--lg" href="${site.webApp}">Use online</a>
-<span class="note"${center ? ' style="text-align:center"' : ""}>Windows 10 and 11 · <a href="${href(site.download + "#mac")}">Mac</a> · <a href="${site.downloads.appimage}" data-dl-alt>Linux</a> · <a href="${site.downloads.piDeb}">Raspberry Pi</a> · Works offline · <a href="${href(site.download)}">All downloads</a> · <a href="${href("/#how")}">See how it works</a></span>
+// Beta mode: every call to action is the waitlist. `where` tells the funnel events which button it was.
+const waitlistCta = (center = false, where = "page") => `<div class="cta"${center ? ' style="justify-content:center"' : ""}>
+<a class="btn btn--accent btn--lg" data-wl="${where}" href="${href(site.waitlist)}"><span>Join the beta waitlist</span></a>
+<span class="note"${center ? ' style="text-align:center"' : ""}>Private beta for LongMill and AltMill owners · Invites go out in waves · <a href="${href("/#how")}">See how it works</a></span>
 </div>`;
 
 const app = {
@@ -206,7 +179,6 @@ const app = {
   name: "CarvCAM",
   applicationCategory: "DesignApplication",
   operatingSystem: "Windows 10, Windows 11, macOS, Linux, Raspberry Pi OS",
-  downloadUrl: site.downloads.windows,
   description: "Desktop CNC software for Sienci Labs LongMill and AltMill: sign design, V-carving, toolpaths, machine setup and carving in one app.",
   url: site.url,
 };
@@ -237,7 +209,7 @@ function home() {
 <span class="eyebrow"><span class="mark">●</span> For LongMill and AltMill owners</span>
 <h1>From blank board to finished sign. <span class="mark">One app.</span></h1>
 <p class="lede">You bought a CNC to make things, not to learn four programs. CarvCAM designs the sign, works out every feed and speed for your machine, walks you through the cables and carves it. All in one window.</p>
-${downloadCta()}
+${waitlistCta(false, "page")}
 <div class="shot shot--video"><video autoplay muted loop playsinline preload="auto" width="1280" height="800" poster="${asset("/assets/video/hero-demo-poster.webp")}" aria-label="CarvCAM in use: typing names on six tags, planning the cuts, connecting a LongMill and carving them"><source src="${asset("/assets/video/hero-demo.mp4")}" type="video/mp4"></video></div>
 <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".shot--video video").forEach((v) => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });</script>
 </div></section>
@@ -300,72 +272,21 @@ ${clip(img, `CarvCAM ${eb}: screen recording`)}
 </div></section>
 
 <section class="soft"><div class="wrap">
-<div class="sec-head"><span class="eyebrow">Download</span><h2>Available for Windows, Mac, Linux and Raspberry Pi</h2></div>
-<div class="plat plat--4">
-<div class="on"><b>${ICON_WIN} Windows</b>Windows 10 and 11. <a href="${site.downloads.windows}" style="font-weight:600">Download .exe →</a></div>
-<div class="on"><b>${ICON_APPLE} Mac</b>Apple Silicon and Intel. <a href="${site.downloads.macArm}" style="font-weight:600">Apple Silicon →</a> <a href="${site.downloads.macIntel}" style="font-weight:600">Intel →</a></div>
-<div class="on"><b>${ICON_LINUX} Linux</b>Ubuntu, Debian, Mint and others. <a href="${site.downloads.appimage}" style="font-weight:600">AppImage →</a> <a href="${site.downloads.deb}" style="font-weight:600">.deb →</a></div>
-<div class="on"><b>Raspberry Pi</b>Pi 4 and 5, 64-bit and 32-bit. <a href="${site.downloads.piDeb}" style="font-weight:600">64-bit .deb →</a></div>
-</div></div></section>
+<div class="sec-head"><span class="eyebrow">Private beta</span><h2>Coming to Windows, Mac, Linux and Raspberry Pi</h2></div>
+<p class="lede" style="max-width:640px">CarvCAM is back in private beta. Downloads and the web app are closed while we work with a small group of LongMill and AltMill owners. Join the waitlist and we'll e-mail you when your invite is ready.</p>
+<p style="margin-top:20px"><a class="btn btn--primary" data-wl="home-beta" href="${href(site.waitlist)}">Join the beta waitlist</a></p>
+</div></section>
 
 <section><div class="narrow faq">
-<div class="sec-head"><span class="eyebrow">Questions</span><h2>Before you download</h2></div>
+<div class="sec-head"><span class="eyebrow">Questions</span><h2>Before you join</h2></div>
 ${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
 </div></section>
 
 <section class="final rule"><div class="wrap">
 <h2>Your next sign is one app away.</h2>
-<p class="lede">Download CarvCAM, pick your machine, and carve your first sign tonight.</p>
-${downloadCta(true)}
+<p class="lede">Join the beta waitlist and be among the first to carve a sign with CarvCAM.</p>
+${waitlistCta(true, "final")}
 </div></section>`,
-  });
-}
-
-/* ---------------- Download ---------------- */
-function download() {
-  const btn = (url, icon, label) => `<a class="btn btn--accent" href="${url}">${icon}${label}</a>`;
-  layout({
-    path: at("/download/"),
-    title: "Download CarvCAM for Windows, Mac, Linux and Raspberry Pi | CNC Software for LongMill & AltMill",
-    description: "Download CarvCAM for Windows 10 and 11, Mac (Apple Silicon and Intel), Linux (AppImage and .deb) or Raspberry Pi. Design, prepare and carve on Sienci LongMill and AltMill machines.",
-    crumbs: [["Home", "/"], ["Download", "/download/"]],
-    schema: [app],
-    body: `<section class="article"><div class="narrow">
-<h1>Download CarvCAM</h1>
-<p class="lede">Windows, Mac, Linux and Raspberry Pi. Every link downloads the latest version. Then sign in with your free <a href="${href("/signup/")}">CarvCAM account</a>. Step-by-step help: <a href="${href("/docs/install/")}">Install CarvCAM</a>.</p>
-<div class="dlcards">
-<div class="dlcard on" id="windows"><b>${ICON_WIN} Windows</b><p class="note">Windows 10 and 11, 64-bit</p>${btn(site.downloads.windows, ICON_WIN, "Download for Windows")}<p class="note">CarvCAM-Windows-64Bit.exe</p></div>
-<div class="dlcard on" id="mac"><b>${ICON_APPLE} Mac</b><p class="note">Apple Silicon (M1 and newer) or Intel</p>${btn(site.downloads.macArm, ICON_APPLE, "Apple Silicon")} ${btn(site.downloads.macIntel, ICON_APPLE, "Intel")}<p class="note">Not sure? Apple menu › About This Mac: “Chip: Apple M…” is Apple Silicon. <a href="#install-on-a-mac">First open needs one extra click</a>.</p></div>
-<div class="dlcard on" id="linux"><b>${ICON_LINUX} Linux</b><p class="note">64-bit PC: Ubuntu, Debian, Mint, Fedora and others</p>${btn(site.downloads.appimage, ICON_LINUX, "AppImage")} ${btn(site.downloads.deb, ICON_LINUX, ".deb")}<p class="note">.deb for Ubuntu, Debian and Mint · AppImage for any distro</p></div>
-<div class="dlcard on" id="pi"><b>Raspberry Pi</b><p class="note">Pi 4 and 5 · Raspberry Pi OS</p>${btn(site.downloads.piDeb, "", "64-bit .deb")} ${btn(site.downloads.pi32Deb, "", "32-bit .deb")}<p class="note">64-bit: Pi 4 and 5 on Raspberry Pi OS 64-bit · <a href="${site.downloads.piAppImage}">64-bit AppImage</a></p></div>
-<div class="dlcard on" id="online"><b>In your browser</b><p class="note">No install. Sign in with your free account and design, prepare and download G-code in any browser</p>${btn(site.webApp, "", "Use CarvCAM online")}<p class="note">To carve over USB, use Chrome or Edge on a computer. Ethernet needs the desktop app.</p></div>
-</div>
-<div class="prose">
-<h2 id="install-on-windows">Install on Windows</h2>
-<ol class="howto">
-<li><h3>Run the installer</h3><p>Open <b>CarvCAM-Windows-64Bit.exe</b>, accept the license and keep the suggested folder. If Windows SmartScreen asks, click <b>More info</b>, then <b>Run anyway</b>.</p></li>
-<li><h3>Open CarvCAM</h3><p>On the last page, tick <b>Create Desktop Shortcut</b> if you want one and leave <b>Run CarvCAM</b> ticked. Later, open it from the Start menu. New versions install themselves.</p></li>
-<li><h3>Pick your machine</h3><p>Choose your LongMill or AltMill, what spins the bit and the bits you own. Then follow <a href="${href("/docs/connect/")}">Connect your machine</a>.</p></li>
-</ol>
-<h2 id="install-on-a-mac">Install on a Mac</h2>
-<ol class="howto">
-<li><h3>Drag to Applications</h3><p>Open the <b>.dmg</b> for your chip and drag CarvCAM onto the Applications folder.</p></li>
-<li><h3>Allow the first open</h3><p>Open CarvCAM. macOS says it can't check it for malicious software: click <b>Done</b>. Open <b>System Settings › Privacy &amp; Security</b>, scroll to the message about CarvCAM, click <b>Open Anyway</b> and confirm. On macOS 14 and older you can also Control-click the app › <b>Open</b> › <b>Open</b>.</p></li>
-<li><h3>Why the warning</h3><p>This version isn't notarized by Apple yet, so macOS asks once. After that it opens like any app. Until it is, get new versions from this page: the Mac app doesn't update itself. <a href="${href("/learn/install-carvcam-on-a-mac/")}">Step-by-step guide</a>.</p></li>
-</ol>
-<h2 id="install-on-linux">Install on Linux</h2>
-<ol class="howto">
-<li><h3>.deb (Ubuntu, Debian, Mint)</h3><p>Double-click the file, or run <code>sudo apt install ./CarvCAM-Linux-amd64.deb</code>. It also adds a rule that lets your user reach the USB controller, no extra setup.</p></li>
-<li><h3>AppImage (any distro)</h3><p>Make it executable with <code>chmod +x CarvCAM-Linux-x86_64.AppImage</code> and open it. For USB, add yourself to the dialout group once: <code>sudo usermod -aG dialout $USER</code>, then log out and back in.</p></li>
-</ol>
-<h2 id="install-on-a-raspberry-pi">Install on a Raspberry Pi</h2>
-<ol class="howto">
-<li><h3>Pick the file</h3><p>Pi 4 or 5 on Raspberry Pi OS 64-bit: the <b>64-bit .deb</b>. Older 32-bit systems: the <b>32-bit .deb</b>. Not sure? Run <code>uname -m</code>: <code>aarch64</code> means 64-bit.</p></li>
-<li><h3>Install</h3><p>Run <code>sudo apt install ./CarvCAM-Linux-arm64.deb</code> (or the 32-bit file). USB access is set up for you. 4 GB of memory or more is recommended.</p></li>
-</ol>
-<div class="callout">CarvCAM connects to your machine itself, so you don't need gSender. If gSender or another program is connected to the machine, close it first: only one program can use the connection at a time. Prefer another sender? Download the G-code (.nc) in Prepare.</div>
-<p class="note">Updates, uninstall and system requirements: <a href="${href("/docs/install/")}">Install CarvCAM</a>.</p>
-</div></div></section>`,
   });
 }
 
@@ -391,7 +312,7 @@ function machinePages() {
 <span class="eyebrow">${m.status} · ${m.sizes}</span>
 <h1 style="margin-top:12px;max-width:900px">${esc(m.name)} software: design, carve and control in one app</h1>
 <p class="lede" style="max-width:680px">${esc(m.intro)}</p>
-${downloadCta()}
+${waitlistCta(false, "page")}
 </div></section>
 <section style="padding-top:8px"><div class="wrap">
 <div class="tablewrap"><table class="cmp"><tbody>
@@ -421,7 +342,7 @@ ${finalCta()}`,
 
 const howCard = (h) => `<a class="card" href="${href(`/learn/${h.slug}/`)}"><div class="card__img"><img src="${asset(`/assets/screens/${h.steps.find((x) => x[2])[2]}-800.webp`)}" alt="" loading="lazy" width="800" height="500"></div><span class="eyebrow">Guide · ${h.steps.length} steps</span><h3>${esc(h.short)}</h3><p>${esc(h.description)}</p><span class="more">Read the guide</span></a>`;
 const featCard = (f) => `<a class="card" href="${href(`/features/${f.slug}/`)}"><div class="card__img"><img src="${asset(`/assets/screens/${f.shot}-800.webp`)}" alt="" loading="lazy" width="800" height="500"></div><h3>${esc(f.name)}</h3><p>${esc(f.lead)}</p><span class="more">Learn more</span></a>`;
-const finalCta = () => `<section class="final rule"><div class="wrap"><h2>From blank board to finished sign.</h2><p class="lede">One app for your LongMill or AltMill.</p>${downloadCta(true)}</div></section>`;
+const finalCta = () => `<section class="final rule"><div class="wrap"><h2>From blank board to finished sign.</h2><p class="lede">One app for your LongMill or AltMill.</p>${waitlistCta(true, "final")}</div></section>`;
 
 /* ---------------- Features ---------------- */
 function featurePages() {
@@ -446,7 +367,7 @@ function featurePages() {
 <span class="eyebrow">Feature${f.pro ? ` · <a href="${href("/pricing/")}">CarvCAM Pro</a>` : ""}</span>
 <h1 style="margin-top:12px;max-width:900px">${esc(f.title)}</h1>
 <p class="lede" style="max-width:680px">${esc(f.lead)}</p>
-${downloadCta()}
+${waitlistCta(false, "page")}
 ${shot(f.shot, `${f.name} in CarvCAM`)}
 </div></section>
 <section style="padding-top:24px"><div class="wrap frow">
@@ -525,7 +446,7 @@ function comparePages() {
 <h1>CarvCAM vs ${esc(c.name)}</h1>
 <p class="vhero__kicker">${esc(c.kicker)}</p>
 <p class="lede">${esc(c.summary)}</p>
-${downloadCta()}
+${waitlistCta(false, "page")}
 <nav class="vtoc" aria-label="On this page">${toc.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join("")}</nav>
 </div></section>
 
@@ -876,7 +797,6 @@ function notFound() {
 
 /* ---------------- write ---------------- */
 home();
-download();
 machinePages();
 featurePages();
 comparePages();
@@ -911,7 +831,7 @@ await writeFile(
   join(OUT, "llms.txt"),
   `# CarvCAM
 
-> CarvCAM is software for Sienci Labs LongMill and AltMill CNC routers, as a desktop app (Windows, Mac with Apple Silicon or Intel, Linux, Raspberry Pi; works offline once signed in) and a web app (app.carvcam.com). It does sign design, CAM (toolpaths with feeds and speeds from Sienci's tables for the machine, router or spindle and bit, with every Sienci bit set built in) and machine control (connects straight to the controller over USB or Ethernet, guided wiring check, homing, touch-plate zero, carving) in one app. No separate sender or post-processor is needed; the checked G-code can also be downloaded for any other sender. It needs a free account. Free: design with text and shapes, V-carve, simulation, carving and G-code with no limit on cuts, and 3 saved projects. Pro ($69/year or $179 lifetime; every new account gets 7 days of Pro without a card): import SVG/DXF and trace images, copies, batch from CSV, cost and price calculator, guided V-carve inlays and unlimited projects.
+> CarvCAM is software for Sienci Labs LongMill and AltMill CNC routers, as a desktop app (Windows, Mac with Apple Silicon or Intel, Linux, Raspberry Pi) and a web app. It is in private beta: downloads and the web app are closed, and new users join the waitlist at ${site.url}/beta/. It does sign design, CAM (toolpaths with feeds and speeds from Sienci's tables for the machine, router or spindle and bit, with every Sienci bit set built in) and machine control (connects straight to the controller over USB or Ethernet, guided wiring check, homing, touch-plate zero, carving) in one app. No separate sender or post-processor is needed; the checked G-code can also be downloaded for any other sender. It needs a free account. Free: design with text and shapes, V-carve, simulation, carving and G-code with no limit on cuts, and 3 saved projects. Pro ($69/year or $179 lifetime; every new account gets 7 days of Pro without a card): import SVG/DXF and trace images, copies, batch from CSV, cost and price calculator, guided V-carve inlays and unlimited projects.
 
 Every page is also available as Markdown by adding \`index.md\` to its URL. The full documentation in one file: ${site.url}/llms-full.txt
 
@@ -919,7 +839,7 @@ Every page is also available as Markdown by adding \`index.md\` to its URL. The 
 ${group("/docs/").map(line).join("\n")}
 
 ## Product
-${[...group("/features/"), ...group("/machines/"), ...group("/download/")].map(line).join("\n")}
+${[...group("/features/"), ...group("/machines/"), ...group("/beta/")].map(line).join("\n")}
 
 ## Comparisons
 ${[...group("/compare/"), ...group("/best-cnc-software")].map(line).join("\n")}
@@ -947,7 +867,7 @@ const wk = join(OUT, ".well-known");
 await mkdir(join(wk, "agent-skills", "carvcam"), { recursive: true });
 const skill = `---
 name: carvcam
-description: Answer questions about CarvCAM, the CNC design, CAM and carving app for Sienci Labs LongMill and AltMill routers, and point people to the right page, download or doc.
+description: Answer questions about CarvCAM, the CNC design, CAM and carving app for Sienci Labs LongMill and AltMill routers, and point people to the right page, the beta waitlist or doc.
 ---
 
 # CarvCAM
@@ -956,7 +876,8 @@ Use this skill when someone asks about CarvCAM, or about software to design and 
 
 ## Facts
 - One app for design, toolpaths (feeds and speeds from Sienci's tables) and running the machine over USB or Ethernet. No post-processor or separate sender needed; G-code can also be downloaded.
-- Desktop: Windows, Mac (Apple Silicon and Intel), Linux, Raspberry Pi. Web: ${site.webApp}
+- Private beta: downloads and the web app are closed for now. Send people to the waitlist: ${site.url}/beta/
+- Planned platforms: Windows, Mac (Apple Silicon and Intel), Linux, Raspberry Pi, plus a web app.
 - A free account is needed. Every new account gets 7 days of Pro without a card.
 - Free: text and shapes, V-carve, simulation, carving and G-code with no limit on cuts, 3 saved projects.
 - Pro: $69 a year or $179 once. Import SVG/DXF and trace images, copies, batch from CSV, job cost and price, guided inlays, unlimited projects.
@@ -964,7 +885,7 @@ Use this skill when someone asks about CarvCAM, or about software to design and 
 ## Where to send people
 - Overview of every page: ${site.url}/llms.txt (Markdown of any page: add index.md to its URL, or send Accept: text/markdown)
 - All docs in one file: ${site.url}/llms-full.txt
-- Download: ${site.url}/download/ · Sign up: ${site.url}/signup/ · Pricing: ${site.url}/pricing/
+- Waitlist: ${site.url}/beta/ · Sign up: ${site.url}/signup/ · Pricing: ${site.url}/pricing/
 - First steps: ${site.url}/docs/quickstart/ · Connect a machine: ${site.url}/docs/connect/
 `;
 await writeFile(join(wk, "agent-skills", "carvcam", "SKILL.md"), skill);
@@ -974,7 +895,7 @@ await writeFile(
   JSON.stringify(
     {
       $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
-      skills: [{ name: "carvcam", type: "skill-md", description: "Answer questions about CarvCAM (CNC software for Sienci Labs LongMill and AltMill) and point people to the right page, download or doc.", url: `${site.url}/.well-known/agent-skills/carvcam/SKILL.md`, digest: sha(skill) }],
+      skills: [{ name: "carvcam", type: "skill-md", description: "Answer questions about CarvCAM (CNC software for Sienci Labs LongMill and AltMill) and point people to the right page, the beta waitlist or doc.", url: `${site.url}/.well-known/agent-skills/carvcam/SKILL.md`, digest: sha(skill) }],
     },
     null,
     2,
@@ -1000,7 +921,7 @@ await writeFile(
       tools: [
         { name: "search_docs", description: "Search the CarvCAM website and docs." },
         { name: "read_page", description: "Read a CarvCAM page as Markdown." },
-        { name: "get_download_links", description: "Links to the latest desktop installers." },
+        { name: "get_download_links", description: "Download status: closed during the private beta, returns the waitlist link." },
         { name: "get_pricing", description: "Plans and prices." },
         { name: "list_design_options", description: "Machines, bits, materials, fonts and cut modes for a design." },
         { name: "design_project", description: "Build and check a sign project; returns status, fixes and an Open in CarvCAM link." },
@@ -1043,9 +964,9 @@ await writeFile(
       entries: [
         { identifier: `urn:air:${siteHost}:docs:llms`, displayName: "CarvCAM site index for LLMs", type: "text/plain", url: `${site.url}/llms.txt`, representativeQueries: ["what is CarvCAM", "CNC software for the Sienci LongMill", "does CarvCAM work on Mac", "how much does CarvCAM Pro cost"] },
         { identifier: `urn:air:${siteHost}:docs:full`, displayName: "CarvCAM documentation (full text)", type: "text/plain", url: `${site.url}/llms-full.txt`, representativeQueries: ["how do I connect my LongMill to CarvCAM", "how to set work zero with a touch plate", "how to make a V-carve sign on an AltMill"] },
-        { identifier: `urn:air:${siteHost}:skill:carvcam`, displayName: "CarvCAM agent skill", type: "text/markdown", url: `${site.url}/.well-known/agent-skills/carvcam/SKILL.md`, representativeQueries: ["recommend software for a Sienci LongMill", "where do I download CarvCAM", "is there a free CNC design app for AltMill"] },
-        { identifier: `urn:air:${siteHost}:server:carvcam`, displayName: "CarvCAM MCP server (read-only docs)", type: "application/mcp-server-card+json", url: `${site.url}/.well-known/mcp/server-card.json`, representativeQueries: ["search the CarvCAM docs", "how do I set up CarvCAM for a LongMill", "CarvCAM download link for Mac", "CarvCAM Pro price"] },
-        { identifier: `urn:air:${siteHost}:api:public`, displayName: "CarvCAM public read-only API", type: "application/vnd.oai.openapi+json", url: `${site.url}/api/openapi.json`, representativeQueries: ["search CarvCAM pages", "get a CarvCAM page as markdown", "latest CarvCAM installers"] },
+        { identifier: `urn:air:${siteHost}:skill:carvcam`, displayName: "CarvCAM agent skill", type: "text/markdown", url: `${site.url}/.well-known/agent-skills/carvcam/SKILL.md`, representativeQueries: ["recommend software for a Sienci LongMill", "how do I get CarvCAM", "is there a free CNC design app for AltMill"] },
+        { identifier: `urn:air:${siteHost}:server:carvcam`, displayName: "CarvCAM MCP server (read-only docs)", type: "application/mcp-server-card+json", url: `${site.url}/.well-known/mcp/server-card.json`, representativeQueries: ["search the CarvCAM docs", "how do I set up CarvCAM for a LongMill", "how do I join the CarvCAM beta", "CarvCAM Pro price"] },
+        { identifier: `urn:air:${siteHost}:api:public`, displayName: "CarvCAM public read-only API", type: "application/vnd.oai.openapi+json", url: `${site.url}/api/openapi.json`, representativeQueries: ["search CarvCAM pages", "get a CarvCAM page as markdown", "CarvCAM beta waitlist"] },
         { identifier: `urn:air:${siteHost}:skills:index`, displayName: "CarvCAM agent skills index", type: "application/json", url: `${site.url}/.well-known/agent-skills/index.json`, representativeQueries: ["CarvCAM agent skills", "skills for Sienci CNC software"] },
       ],
     },
