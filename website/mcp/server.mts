@@ -61,15 +61,8 @@ async function readPage(origin: string, path: string) {
   const r = await fetch(`${origin}${p}index.md`);
   return r.ok && (r.headers.get("content-type") ?? "").includes("markdown") ? r.text() : null;
 }
-const DOWNLOADS: Record<string, string> = {
-  windows: "/download/windows",
-  "mac-apple-silicon": "/download/mac-apple-silicon",
-  "mac-intel": "/download/mac-intel",
-  "linux-appimage": "/download/linux-appimage",
-  "linux-deb": "/download/linux-deb",
-  "raspberry-pi-64bit": "/download/raspberry-pi-deb",
-  "raspberry-pi-32bit": "/download/raspberry-pi-32bit-deb",
-};
+// Beta mode: installers are closed, so agents are sent to the waitlist.
+const WAITLIST = "/beta/";
 
 // ---------------------------------------------------------------- design tools
 const BITS = sienci.BITS.filter((b) => b.supportedInV1);
@@ -228,7 +221,7 @@ const RO = { readOnlyHint: true, openWorldHint: false };
 const TOOLS = [
   { name: "search_docs", description: "Search the CarvCAM website and docs (CNC design, CAM and carving software for Sienci Labs LongMill and AltMill).", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, annotations: RO },
   { name: "read_page", description: "Read a CarvCAM page as Markdown, e.g. /docs/quickstart/ or /pricing/.", inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] }, annotations: RO },
-  { name: "get_download_links", description: "Links to the latest CarvCAM desktop installers.", inputSchema: { type: "object", properties: {} }, annotations: RO },
+  { name: "get_download_links", description: "Download availability. CarvCAM is in private beta, so this returns the waitlist link.", inputSchema: { type: "object", properties: {} }, annotations: RO },
   { name: "get_pricing", description: "CarvCAM plans and prices.", inputSchema: { type: "object", properties: {} }, annotations: RO },
   { name: "list_design_options", description: "Machines, routers/spindles, bits, materials, fonts, icons and cut modes you can use in a CarvCAM design, with the coordinate system. Call this before designing.", inputSchema: { type: "object", properties: {} }, annotations: RO },
   { name: "design_project", _meta: { ui: { resourceUri: UI_URI } }, description: "Build a CarvCAM sign or lettering project and check it with the real CAM engine: status (Ready to carve or what to fix), warnings with fixes, time estimate, operations and Sienci feeds and speeds, plus a link that opens the project in the CarvCAM app. Iterate until status is 'Ready to carve'.", inputSchema: designSchema, annotations: RO },
@@ -252,7 +245,7 @@ async function callTool(origin: string, name: string, args: Record<string, unkno
       return md ? { content: [text(md)] } : { content: [text(`No page at ${args.path}`)], isError: true };
     }
     case "get_download_links":
-      return { content: [text(Object.entries(DOWNLOADS).map(([k, v]) => `- ${k}: ${origin}${v}`).join("\n") + `\n\nSign in with a free account after installing (${origin}/signup/); new accounts get 7 days of Pro, no card.`)] };
+      return { content: [text(`CarvCAM is in private beta: downloads and the web app are closed for now. Join the beta waitlist: ${origin}${WAITLIST}`)] };
     case "get_pricing":
       return { content: [text((await readPage(origin, "/pricing/")) ?? "https://carvcam.com/pricing/")] };
     case "list_design_options":

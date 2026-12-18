@@ -92,9 +92,9 @@ export function pricingPage({ layout, at, href, asset, esc }) {
 <div class="sec-head" style="text-align:center"><span class="eyebrow">Pricing</span><h1>Design, check and carve for free.</h1><p class="lede">Pay when you need more: your own artwork, copies and batches, job prices, inlays and unlimited projects. Try Pro free for 7 days, no card.</p></div>
 <div class="plans">
 <article class="plan"><h2>${free.name}</h2><p class="plan__price"><b>${free.price}</b> <span>${free.per}</span></p><p class="plan__lead">${esc(free.lead)}</p>
-<a class="btn btn--block plan__second" href="${href("/download/")}">Download free</a>${list(free.points)}</article>
+<a class="btn btn--block plan__second" data-wl="pricing" href="${href("/beta/")}">Join the beta waitlist</a>${list(free.points)}</article>
 <article class="plan plan--pro"><span class="plan__badge">7 days free · no card</span><h2>${pro.name}</h2><p class="plan__price"><b>${pro.price}</b> <span>${pro.per}</span></p><p class="plan__alt">${esc(pro.alt)}</p><p class="plan__lead">${esc(pro.lead)}</p>
-<a class="btn btn--primary btn--block" href="${href("/signup/")}" data-trial>Start 7-day free trial</a>
+<a class="btn btn--primary btn--block" href="${href("/beta/")}" data-wl="pricing-trial" data-trial>Join the beta waitlist</a>
 <button type="button" class="btn btn--block plan__second" data-plan="pro_yearly">Buy yearly · $69</button>
 <button type="button" class="btn btn--block plan__second" data-plan="pro_lifetime">Buy lifetime · $179</button>${list(["Everything in Free, plus:", ...pro.points])}<p class="plan__lead" style="margin-top:14px">Coming to Pro, included when they ship:</p>${list(pro.coming)}</article>
 <article class="plan"><h2>${esc(school.name)}</h2><p class="plan__price"><b>${school.price}</b> <span>${school.per}</span></p><p class="plan__lead">${esc(school.lead)}</p>

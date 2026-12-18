@@ -5,24 +5,10 @@ export const site = {
   name: "CarvCAM",
   // Netlify sets URL during the build (the site's primary address, carvcam.com: www redirects there).
   url: (process.env.SITE_URL || process.env.URL || "https://carvcam.com").replace(/\/$/, ""),
-  download: "/download/",
-  // Installers: carvcam.com/download/<platform> redirects (root netlify.toml) to the newest release's
-  // fixed-name files (GitHub Releases today; the Supabase Storage mirror once its secrets are set).
-  // Links stay on the CarvCAM domain and never change between releases.
-  downloads: {
-    windows: "/download/windows",
-    macArm: "/download/mac-apple-silicon",
-    macIntel: "/download/mac-intel",
-    appimage: "/download/linux-appimage",
-    deb: "/download/linux-deb",
-    // Raspberry Pi: 64-bit (Pi 4 and 5 on Raspberry Pi OS 64-bit) and 32-bit (armv7l)
-    piDeb: "/download/raspberry-pi-deb",
-    piAppImage: "/download/raspberry-pi-appimage",
-    pi32Deb: "/download/raspberry-pi-32bit-deb",
-    releases: "https://github.com/lecfmpp/carvcam/releases",
-  },
-  // The same app in the browser (Netlify site carvcam-app). USB carving needs Chrome or Edge on a computer.
-  webApp: "https://app.carvcam.com/",
+  // Beta mode: downloads and the web app are switched off and every call to action points here, to the
+  // beta waitlist form. To open CarvCAM up again, restore the download buttons and the "Use online" link
+  // from git history (the commit that introduced this line) and the redirects in netlify.toml and app/netlify.toml.
+  waitlist: "/beta/",
   checked: "October 2026",
 };
 
@@ -397,12 +383,12 @@ export const howtos = [
     slug: "install-carvcam-on-a-mac",
     title: "How to Install CarvCAM on a Mac (Apple Silicon or Intel)",
     short: "Install CarvCAM on a Mac",
-    description: "Pick the right download for your Mac's chip, drag CarvCAM to Applications and get past the first-open warning with Open Anyway, on macOS 15 Sequoia and on older versions.",
+    description: "Pick the right file for your Mac's chip, drag CarvCAM to Applications and get past the first-open warning with Open Anyway, on macOS 15 Sequoia and on older versions.",
     time: "PT5M",
     tools: ["A Mac with Apple Silicon (M1 or newer) or an Intel processor", "An administrator password for the first open"],
     steps: [
       ["Check your chip", "Open the Apple menu › About This Mac. Chip: Apple M1, M2, M3 or newer means Apple Silicon. Processor: Intel means Intel.", null],
-      ["Download the right file", "On the download page, click Apple Silicon (CarvCAM-Mac-arm64.dmg) or Intel (CarvCAM-Mac-x64.dmg).", null],
+      ["Download the right file", "In your beta invite e-mail, use the Apple Silicon (CarvCAM-Mac-arm64.dmg) or Intel (CarvCAM-Mac-x64.dmg) link.", null],
       ["Drag to Applications", "Open the .dmg and drag CarvCAM onto the Applications folder. Then eject the disk image.", null],
       ["Open it the first time", "Open CarvCAM from Applications. macOS says it can't check it for malicious software: click Done. Open System Settings › Privacy & Security, scroll down to the message about CarvCAM, click Open Anyway and confirm with your password.", null],
       ["Older macOS", "On macOS 14 Sonoma and earlier, you can instead Control-click (right-click) CarvCAM in Applications, choose Open, then Open again.", null],

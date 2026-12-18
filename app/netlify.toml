@@ -12,6 +12,21 @@
 
 # The app uses hash routes (#/create, #/job/…), so no SPA rewrite is needed.
 
+# Private beta: the web app is closed. Everything goes to the waitlist on the marketing site, and the old
+# offline service worker is replaced by one that clears itself (public/kill-sw.js), so installed copies stop
+# opening from cache too. To open the web app again, delete the two redirects below.
+# (The first matching rule wins, so the service worker rewrite has to stay first.)
+[[redirects]]
+  from = "/sw.js"
+  to = "/kill-sw.js"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/*"
+  to = "https://carvcam.com/beta/"
+  status = 302
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
