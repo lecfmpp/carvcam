@@ -95,10 +95,11 @@ export function pricingPage({ layout, at, href, asset, esc }) {
 <a class="btn btn--block plan__second" data-wl="pricing" href="${href("/beta/")}">Join the beta waitlist</a>${list(free.points)}</article>
 <article class="plan plan--pro"><span class="plan__badge">7 days free · no card</span><h2>${pro.name}</h2><p class="plan__price"><b>${pro.price}</b> <span>${pro.per}</span></p><p class="plan__alt">${esc(pro.alt)}</p><p class="plan__lead">${esc(pro.lead)}</p>
 <a class="btn btn--primary btn--block" href="${href("/beta/")}" data-wl="pricing-trial" data-trial>Join the beta waitlist</a>
-<button type="button" class="btn btn--block plan__second" data-plan="pro_yearly">Buy yearly · $69</button>
-<button type="button" class="btn btn--block plan__second" data-plan="pro_lifetime">Buy lifetime · $179</button>${list(["Everything in Free, plus:", ...pro.points])}<p class="plan__lead" style="margin-top:14px">Coming to Pro, included when they ship:</p>${list(pro.coming)}</article>
+<button type="button" class="btn btn--block plan__second" disabled>Buy yearly · $69</button>
+<button type="button" class="btn btn--block plan__second" disabled>Buy lifetime · $179</button>
+<p class="plan__lead" style="margin-top:10px">Purchases open after the private beta. Beta testers get Pro free.</p>${list(["Everything in Free, plus:", ...pro.points])}<p class="plan__lead" style="margin-top:14px">Coming to Pro, included when they ship:</p>${list(pro.coming)}</article>
 <article class="plan"><h2>${esc(school.name)}</h2><p class="plan__price"><b>${school.price}</b> <span>${school.per}</span></p><p class="plan__lead">${esc(school.lead)}</p>
-<button type="button" class="btn btn--block" data-plan="school_yearly">Buy for my school</button>
+<button type="button" class="btn btn--block" disabled>Buy for my school</button>
 <a class="plan__link" href="mailto:hello@carvcam.com?subject=CarvCAM%20school%20invoice">Need an invoice or PO? Write to us</a>${list(school.points)}</article>
 </div>
 <p class="auth__msg plans__msg" role="alert" hidden></p>

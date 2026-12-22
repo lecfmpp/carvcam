@@ -355,6 +355,10 @@ async function showPlan(el, user) {
   box.hidden = false;
 }
 
+// Private beta: purchases are closed. The buy buttons are disabled in pricing.mjs; this also stops a
+// ?plan= link from opening checkout after sign-in. Set to true (and re-enable the buttons) to sell again.
+const PURCHASES_OPEN = false;
+
 async function pricingPage(el) {
   const msg = $(".plans__msg", el);
   const params = new URLSearchParams(location.search);
@@ -368,6 +372,7 @@ async function pricingPage(el) {
     }
   }
   const start = async (plan, btn) => {
+    if (!PURCHASES_OPEN) return Object.assign(msg, { textContent: "Purchases open after the private beta.", hidden: false });
     const { data } = await auth.getSession();
     if (!data.session) return location.assign(root(`/signup/?next=${encodeURIComponent(location.pathname + "?plan=" + plan)}`));
     btn && (btn.disabled = true, btn.dataset.label ??= btn.textContent, btn.textContent = "Opening checkout…");
