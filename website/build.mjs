@@ -974,6 +974,9 @@ await writeFile(
     2,
   ),
 );
+// Copies each beta sign-up to the WiseFunnel CRM (Netlify runs it after every form entry).
+await mkdir(new URL("./netlify/functions/", import.meta.url).pathname, { recursive: true });
+await cp(new URL("./functions/submission-created.mjs", import.meta.url).pathname, new URL("./netlify/functions/submission-created.mjs", import.meta.url).pathname);
 // MCP server: bundle mcp/server.mts with the CAM engine and its dependencies into one file Netlify
 // deploys as a function (netlify/functions/mcp.mjs, git-ignored). Needs cam-engine's node_modules.
 {
