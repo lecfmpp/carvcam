@@ -1,6 +1,11 @@
 // Site content. Each list generates pages (machines, features, comparisons, guides).
 // Competitor facts: only what was checked on the official pages in Oct 2026 (see `sources`).
 
+// Private beta: Pro and School prices and the 7-day trial offer stay off the site until the app opens (pricing page,
+// home FAQ, docs, structured data, llms.txt and the agent skill). Set to true to show them again; the buy buttons are
+// also switched on in account.js.
+export const PRICES_PUBLIC = false;
+
 export const site = {
   name: "CarvCAM",
   // Netlify sets URL during the build (the site's primary address, carvcam.com: www redirects there).
@@ -404,8 +409,8 @@ export const faq = [
   ["Do I still need gSender or another sender?", "No. CarvCAM connects to the controller over USB or Ethernet and runs the job itself. You don't need gSender. If you'd rather use gSender or another sender anyway, download the checked G-code (.nc) in Prepare and open it there."],
   ["Which computers can run it?", "Windows 10 and 11 (64-bit), Mac with Apple Silicon or Intel, Linux (AppImage, or .deb for Ubuntu, Debian and Mint) and Raspberry Pi (64-bit and 32-bit)."],
   ["Does it need internet?", "Only to download it. After that it runs entirely on your computer, workshop Wi-Fi or not. If you have Pro, sign in once; Pro keeps working offline for 30 days after each check."],
-  ["Can I import my own designs?", "Yes, with Pro: SVG and DXF files, and images you can trace into outlines. Every new account gets 7 days of Pro free, no card."],
+  ["Can I import my own designs?", `Yes, with Pro: SVG and DXF files, and images you can trace into outlines.${PRICES_PUBLIC ? " Every new account gets 7 days of Pro free, no card." : ""}`],
   ["Do I need to pick a post-processor?", "No. There is no post-processor to choose: CarvCAM writes G-code for the controller in your machine profile (LongBoard, SuperLongBoard, SLB-LITE or SLB-EXT) and verifies every line, travel and bit change before you can carve."],
-  ["Do I need an account?", "Yes, a free one, on the web and in the desktop app. It takes a minute and every new account gets 7 days of Pro, no card needed. Once signed in, the desktop app keeps working offline."],
+  ["Do I need an account?", `Yes, a free one, on the web and in the desktop app. It takes a minute${PRICES_PUBLIC ? " and every new account gets 7 days of Pro, no card needed" : ""}. Once signed in, the desktop app keeps working offline.`],
   ["Do I need to know G-code or feeds and speeds?", "No. Pick Fast, Balanced or Detailed and CarvCAM sets the numbers for your machine, router and bit, then checks the job before you carve."],
 ];

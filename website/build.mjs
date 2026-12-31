@@ -5,12 +5,12 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { faq, features, howtos, machines, nav, site } from "./src/data.mjs";
+import { PRICES_PUBLIC, faq, features, howtos, machines, nav, site } from "./src/data.mjs";
 import { guide, comparisons, others, sienciRecs } from "./src/compare.mjs";
 import { docSections, docs } from "./src/docs.mjs";
 import { accountPages } from "./src/account.mjs";
 import { betaPage } from "./src/beta.mjs";
-import { pricingPage, PRICES_PUBLIC } from "./src/pricing.mjs";
+import { pricingPage } from "./src/pricing.mjs";
 import { legalPages } from "./src/legal.mjs";
 import { blogPages } from "./src/blog.mjs";
 
