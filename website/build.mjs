@@ -59,7 +59,7 @@ try {
   if (u?.id && window.rastro) rastro("identify", u.id, { email: u.email || null, name: u.user_metadata?.full_name || null });
 } catch {}</script>`;
 
-function layout({ path, title, description, body, schema = [], crumbs = null, head = "", index = true }) {
+function layout({ path, title, description, body, schema = [], crumbs = null, head = "", index = true, ogImage = null, images = [] }) {
   at(path);
   const canonical = site.url + path;
   const ld = [...schema];
@@ -79,7 +79,7 @@ function layout({ path, title, description, body, schema = [], crumbs = null, he
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${site.url}/assets/screens/carving.webp">
+<meta property="og:image" content="${ogImage ? ogImage.url : `${site.url}/assets/screens/carving.webp`}">${ogImage ? `\n<meta property="og:image:alt" content="${esc(ogImage.alt)}">\n<meta property="og:image:width" content="${ogImage.width}">\n<meta property="og:image:height" content="${ogImage.height}">\n<meta name="robots" content="max-image-preview:large">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="${asset("/assets/carvcam-icon.svg")}">
@@ -119,7 +119,7 @@ ${footer()}
 ${VISIFLOW_EVENTS}
 </body>
 </html>`;
-  pages.push({ path, html, title, description, body, index });
+  pages.push({ path, html, title, description, body, index, images });
 }
 
 /* ---------------- Agent-ready: Markdown for every page, llms.txt and llms-full.txt ---------------- */
@@ -133,6 +133,7 @@ function htmlToMd(html, path) {
     .replace(/<(nav|aside) class="(dside|dtoc|dpn)[\s\S]*?<\/\1>/g, "")
     .replace(/<div class="dhelp">[\s\S]*?<\/div>/g, "")
     .replace(/<div class="dsearch">[\s\S]*?<\/div>/g, "")
+    .replace(/<svg[^>]*aria-label="([^"]*)"[^>]*>[\s\S]*?<\/svg>/g, "\n[Diagram: $1]\n")
     .replace(/<video[^>]*aria-label="([^"]*)"[^>]*>[\s\S]*?<\/video>/g, "\n[Video: $1]\n")
     .replace(/<img [^>]*alt="([^"]+)"[^>]*>/g, "\n[Image: $1]\n")
     .replace(/<img [^>]*>/g, "")
@@ -807,7 +808,7 @@ pricingPage({ layout, at, href, asset, esc });
 legalPages({ layout, at, esc });
 accountPages({ layout, at, href, asset, esc });
 betaPage({ layout, at, href, asset, esc });
-blogPages({ layout, at, href, asset, esc, md, shot, site, finalCta });
+blogPages({ layout, at, href, asset, esc, md, shot, site, finalCta, faqLd });
 notFound();
 
 await rm(OUT, { recursive: true, force: true });
@@ -823,7 +824,7 @@ await cp(new URL("./src/styles.css", import.meta.url).pathname, join(OUT, "asset
 await cp(new URL("../cam-engine/fonts/", import.meta.url).pathname, join(OUT, "assets/cam-fonts"), { recursive: true });
 const urls = pages.filter((p) => !p.path.endsWith(".html") && p.index);
 const TODAY = new Date().toISOString().slice(0, 10);
-await writeFile(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((p) => `<url><loc>${site.url}${p.path}</loc><lastmod>${TODAY}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+await writeFile(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map((p) => `<url><loc>${site.url}${p.path}</loc><lastmod>${TODAY}</lastmod>${p.images.map((i) => `<image:image><image:loc>${i}</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
 // Markdown for every page + indexes for agents
 const mdPages = urls.map((p) => ({ ...p, md: `# ${p.title}\n\n> ${p.description}\n\nSource: ${site.url}${p.path}\n\n${htmlToMd(p.body, p.path)}\n` }));
 for (const p of mdPages) await writeFile(join(OUT, p.path, "index.md"), p.md);
