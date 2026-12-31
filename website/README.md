@@ -25,6 +25,10 @@ Before going live, set `site.url` (domain) and `site.installer` (Windows install
 Competitor facts in `competitors` were checked on each vendor's site in October 2026; re-check before
 updating `site.checked`.
 
+When you improve a comparison, the guide, a machine, feature or how-to page, set `updated: "YYYY-MM-DD"` in its entry
+(the guide: `guide` in `src/compare.mjs`). It becomes the date in the sitemap, and on comparisons and the guide also the
+date on the page and in the structured data.
+
 ## App screenshots
 `scripts/capture-app.mjs` re-shoots every screenshot in `assets/screens/` from an app checkout
 (the `app/` folder of the app branch, with `npm install` done in `cam-engine/` and `app/`). It starts
