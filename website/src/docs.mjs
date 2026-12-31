@@ -10,6 +10,11 @@
 //   ["cards", [[title, text, link], ...]]
 // Text supports **bold**, `code` and [link](/docs/page/).
 
+import { PRICES_PUBLIC } from "./data.mjs";
+
+// The 7-day trial offer is hidden during the private beta (PRICES_PUBLIC in data.mjs).
+const trial = (text) => (PRICES_PUBLIC ? text : "");
+
 export const docSections = [
   { name: "Get started", pages: ["quickstart", "install", "workshop", "how-it-works", "settings", "account-and-pro"] },
   { name: "Design", pages: ["create", "cut-styles", "text-shapes-library", "import-and-trace", "copies", "inlay", "projects", "claude"] },
@@ -60,7 +65,7 @@ export const docs = {
           ["Download", "Use the Windows link in your invite e-mail. You get **CarvCAM-Windows-64Bit.exe**.", null],
           ["Run the installer", "Open the file. If Windows SmartScreen asks, click **More info**, then **Run anyway**. Accept the license and keep the suggested folder (Program Files).", null],
           ["Finish", "On the last page, tick **Create Desktop Shortcut** if you want one and leave **Run CarvCAM** ticked. A short loading screen appears the first time.", "splash"],
-          ["Sign in", "CarvCAM opens on **Sign in to CarvCAM**. Sign in with your free account, or click **Create a free account** (every new account gets 7 days of Pro, no card).", null],
+          ["Sign in", `CarvCAM opens on **Sign in to CarvCAM**. Sign in with your free account, or click **Create a free account**${trial(" (every new account gets 7 days of Pro, no card)")}.`, null],
         ],
       ],
       ["h2", "Install on a Mac"],
@@ -209,7 +214,7 @@ export const docs = {
     title: "Import SVG, DXF, PDF or Illustrator files and trace images",
     nav: "Import and trace images",
     description: "Bring in SVG, DXF, PDF or Illustrator (.ai) drawings exactly as drawn, place a photo underneath to trace over, or convert an image or logo to vectors, with Polish to clean up a rough trace.",
-    lead: "Bring your own artwork in three ways: import a drawing, trace over a photo, or let CarvCAM convert an image to vectors. Importing and tracing are **Pro** tools (every new account gets 7 days of Pro).",
+    lead: `Bring your own artwork in three ways: import a drawing, trace over a photo, or let CarvCAM convert an image to vectors. Importing and tracing are **Pro** tools${trial(" (every new account gets 7 days of Pro)")}.`,
     blocks: [
       ["h2", "Import a drawing"],
       ["p", "Click **Import SVG file** on the left, open **Upload design** in the panel and choose a file, or drop it on the board. Drawings come in at their real size and can be styled like any other item."],
@@ -436,14 +441,14 @@ export const docs = {
   "account-and-pro": {
     title: "Your CarvCAM account and Pro",
     nav: "Account and Pro",
-    description: "CarvCAM needs a free account, on the web and in the desktop app. What's free, what Pro adds, the 7-day Pro trial without a card, and how CarvCAM keeps working offline.",
-    lead: "CarvCAM needs a free account. Designing with text and shapes, preparing and carving are free forever; every new account also gets **7 days of Pro**, no card needed.",
+    description: `CarvCAM needs a free account, on the web and in the desktop app. What's free, what Pro adds,${trial(" the 7-day Pro trial without a card,")} and how CarvCAM keeps working offline.`,
+    lead: `CarvCAM needs a free account. Designing with text and shapes, preparing and carving are free forever${trial("; every new account also gets **7 days of Pro**, no card needed")}.`,
     blocks: [
       ["h2", "Sign in"],
       [
         "steps",
         [
-          ["Create an account", "On the website, [create your free account](/signup/) and confirm your email. The app's **Create a free account** button opens the same page. Pro is on for 7 days right away; nothing is charged after that.", null],
+          ["Create an account", `On the website, [create your free account](/signup/) and confirm your email. The app's **Create a free account** button opens the same page.${trial(" Pro is on for 7 days right away; nothing is charged after that.")}`, null],
           ["Open CarvCAM", "The app opens on **Sign in to CarvCAM** until you sign in (later: the account chip in the top bar, or **Settings › CarvCAM account**).", null],
           ["Enter email and password", "Use the same email and password as on the website. Forgot it? **Forgot password?** opens the website.", "account-signin"],
           ["Done", "The chip in the top bar shows your plan, like **Pro trial · 5 days left**, **Pro** or **Pro · Lifetime**. When the trial ends you are back on Free and keep your projects.", null],
@@ -563,7 +568,7 @@ export const docs = {
       ["h2", "Get the G-code file"],
       ["p", "Ask “give me the G-code” or click **Get the G-code file** in the card. Claude only makes the file when the design is **Ready to carve**, and it's checked line by line like in Prepare. Carving from CarvCAM is still the simplest route: it sets zero with you and runs the checklist."],
       ["h2", "Troubleshooting"],
-      ["table", ["What you see", "What to do"], [["Claude says it can't reach CarvCAM", "Check the URL is exactly `https://carvcam.com/mcp`, the connector is on in this chat, and try again in a minute"], ["The design isn't accepted on the first try", "That's normal: Claude reads the warning and fixes it. If it stops, ask it to “fix what CarvCAM reports and check again”"], ["Every change adds a new project", "Ask Claude to reuse the projectId from the last result, or reconnect the connector to get the latest version"], ["Old layout or missing tools", "Disconnect and connect CarvCAM again in Settings › Connectors, then start a new chat"], ["Open in CarvCAM asks me to sign in", "Projects are saved to your account: sign in or create a free account. A new account starts with the 7-day Pro trial"]]],
+      ["table", ["What you see", "What to do"], [["Claude says it can't reach CarvCAM", "Check the URL is exactly `https://carvcam.com/mcp`, the connector is on in this chat, and try again in a minute"], ["The design isn't accepted on the first try", "That's normal: Claude reads the warning and fixes it. If it stops, ask it to “fix what CarvCAM reports and check again”"], ["Every change adds a new project", "Ask Claude to reuse the projectId from the last result, or reconnect the connector to get the latest version"], ["Old layout or missing tools", "Disconnect and connect CarvCAM again in Settings › Connectors, then start a new chat"], ["Open in CarvCAM asks me to sign in", `Projects are saved to your account: sign in or create a free account${trial(". A new account starts with the 7-day Pro trial")}`]]],
       ["callout", "note", "What Claude can do", "Claude designs signs and lettering with the same tools you have in Create. Imported files, traced pictures, inlays and copies are made in the app."],
     ],
   },

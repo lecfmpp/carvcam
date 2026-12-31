@@ -1,10 +1,6 @@
 // Pricing page: Free, Pro (yearly or lifetime; every new account gets 7 days of Pro, no card) and School / Makerspace.
 // Buttons start Stripe Checkout through assets/js/account.js; prices live in Stripe (lookup keys).
-import { supabase } from "./data.mjs";
-
-// Private beta: Pro and School prices and the 7-day trial offer stay off the site until the app opens (page, search title, structured data,
-// llms.txt and the agent skill). Set to true to show them again; the buy buttons are also switched on in account.js.
-export const PRICES_PUBLIC = false;
+import { supabase, PRICES_PUBLIC } from "./data.mjs";
 
 export const plans = {
   free: {
