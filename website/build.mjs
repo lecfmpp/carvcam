@@ -12,6 +12,7 @@ import { accountPages } from "./src/account.mjs";
 import { betaPage } from "./src/beta.mjs";
 import { pricingPage } from "./src/pricing.mjs";
 import { legalPages } from "./src/legal.mjs";
+import { blogPages } from "./src/blog.mjs";
 
 const PREVIEW = process.argv.includes("--preview");
 const OUT = new URL("./dist/", import.meta.url).pathname;
@@ -58,7 +59,7 @@ try {
   if (u?.id && window.rastro) rastro("identify", u.id, { email: u.email || null, name: u.user_metadata?.full_name || null });
 } catch {}</script>`;
 
-function layout({ path, title, description, body, schema = [], crumbs = null, head = "", index = true }) {
+function layout({ path, title, description, body, schema = [], crumbs = null, head = "", index = true, ogImage = null, images = [], lastmod = null }) {
   at(path);
   const canonical = site.url + path;
   const ld = [...schema];
@@ -78,7 +79,7 @@ function layout({ path, title, description, body, schema = [], crumbs = null, he
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${site.url}/assets/screens/carving.webp">
+<meta property="og:image" content="${ogImage ? ogImage.url : `${site.url}/assets/screens/carving.webp`}">${ogImage ? `\n<meta property="og:image:alt" content="${esc(ogImage.alt)}">\n<meta property="og:image:width" content="${ogImage.width}">\n<meta property="og:image:height" content="${ogImage.height}">\n<meta name="robots" content="max-image-preview:large">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="${asset("/assets/carvcam-icon.svg")}">
@@ -118,7 +119,7 @@ ${footer()}
 ${VISIFLOW_EVENTS}
 </body>
 </html>`;
-  pages.push({ path, html, title, description, body, index });
+  pages.push({ path, html, title, description, body, index, images, lastmod });
 }
 
 /* ---------------- Agent-ready: Markdown for every page, llms.txt and llms-full.txt ---------------- */
@@ -132,6 +133,7 @@ function htmlToMd(html, path) {
     .replace(/<(nav|aside) class="(dside|dtoc|dpn)[\s\S]*?<\/\1>/g, "")
     .replace(/<div class="dhelp">[\s\S]*?<\/div>/g, "")
     .replace(/<div class="dsearch">[\s\S]*?<\/div>/g, "")
+    .replace(/<svg[^>]*aria-label="([^"]*)"[^>]*>[\s\S]*?<\/svg>/g, "\n[Diagram: $1]\n")
     .replace(/<video[^>]*aria-label="([^"]*)"[^>]*>[\s\S]*?<\/video>/g, "\n[Video: $1]\n")
     .replace(/<img [^>]*alt="([^"]+)"[^>]*>/g, "\n[Image: $1]\n")
     .replace(/<img [^>]*>/g, "")
@@ -158,7 +160,7 @@ function footer() {
   return `<footer class="ftr"><div class="wrap">
 <div class="ftr__top">
 <div class="ftr__brand"><a class="logo" href="${href("/")}"><img src="${asset("/assets/carvcam-icon.svg")}" alt="" width="28" height="28"><span class="wordmark">Carv<span>CAM</span></span></a><p>Design, prepare and carve on your LongMill or AltMill. One app, start to finished piece.</p></div>
-${col("Product", [["How it works", "/#how"], ["Features", "/features/"], ["Join the waitlist", "/beta/"], ["Pricing", "/pricing/"], ["Docs", "/docs/"], ["Quickstart", "/docs/quickstart/"], ["Best software for LongMill", "/best-cnc-software-for-longmill/"]])}
+${col("Product", [["How it works", "/#how"], ["Features", "/features/"], ["Join the waitlist", "/beta/"], ["Pricing", "/pricing/"], ["Docs", "/docs/"], ["Blog", "/blog/"], ["Quickstart", "/docs/quickstart/"], ["Best software for LongMill", "/best-cnc-software-for-longmill/"]])}
 ${col("Machines", machines.map((m) => [esc(m.name), `/machines/${m.slug}/`]))}
 ${col("Compare", comparisons.map((c) => [`<span class="ftr__long">CarvCAM </span>vs ${esc(c.name)}`, `/compare/carvcam-vs-${c.slug}/`]))}
 ${col("Learn", howtos.slice(0, 4).map((h) => [esc(h.short), `/learn/${h.slug}/`]))}
@@ -806,6 +808,7 @@ pricingPage({ layout, at, href, asset, esc });
 legalPages({ layout, at, esc });
 accountPages({ layout, at, href, asset, esc });
 betaPage({ layout, at, href, asset, esc });
+blogPages({ layout, at, href, asset, esc, md, shot, site, finalCta, faqLd });
 notFound();
 
 await rm(OUT, { recursive: true, force: true });
@@ -820,8 +823,11 @@ await cp(new URL("./src/styles.css", import.meta.url).pathname, join(OUT, "asset
 // Fonts for the CAM engine in the MCP server (netlify/functions/mcp.mts loads them from the site).
 await cp(new URL("../cam-engine/fonts/", import.meta.url).pathname, join(OUT, "assets/cam-fonts"), { recursive: true });
 const urls = pages.filter((p) => !p.path.endsWith(".html") && p.index);
-const TODAY = new Date().toISOString().slice(0, 10);
-await writeFile(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((p) => `<url><loc>${site.url}${p.path}</loc><lastmod>${TODAY}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+// lastmod only where the real date is known: a build date on every page teaches search engines to ignore it.
+// IndexNow (Bing and others): the key is public by design, served at the site root.
+const INDEXNOW = "722eeceaaa136ca81bdd3bcefae37646";
+await writeFile(join(OUT, `${INDEXNOW}.txt`), INDEXNOW);
+await writeFile(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map((p) => `<url><loc>${site.url}${p.path}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ""}${p.images.map((i) => `<image:image><image:loc>${i}</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
 // Markdown for every page + indexes for agents
 const mdPages = urls.map((p) => ({ ...p, md: `# ${p.title}\n\n> ${p.description}\n\nSource: ${site.url}${p.path}\n\n${htmlToMd(p.body, p.path)}\n` }));
 for (const p of mdPages) await writeFile(join(OUT, p.path, "index.md"), p.md);
@@ -847,11 +853,14 @@ ${[...group("/compare/"), ...group("/best-cnc-software")].map(line).join("\n")}
 ## Guides
 ${group("/learn/").map(line).join("\n")}
 
+## Blog
+${group("/blog/").map(line).join("\n")}
+
 ## Optional
 - [Home](${site.url}/index.md): ${mdPages.find((p) => p.path === "/").description}
 `,
 );
-await writeFile(join(OUT, "llms-full.txt"), [...group("/docs/"), ...group("/compare/"), ...group("/learn/")].map((p) => p.md).join("\n\n---\n\n"));
+await writeFile(join(OUT, "llms-full.txt"), [...group("/docs/"), ...group("/compare/"), ...group("/learn/"), ...group("/blog/")].map((p) => p.md).join("\n\n---\n\n"));
 // Robots: everything public is allowed, including AI crawlers and search agents. Content-Signal
 // (contentsignals.org) says how the content may be used: search, AI answers and AI training are all fine.
 const bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot", "Amazonbot", "Bingbot", "DuckAssistBot", "meta-externalagent", "MistralAI-User"];
