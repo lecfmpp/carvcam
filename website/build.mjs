@@ -12,6 +12,7 @@ import { accountPages } from "./src/account.mjs";
 import { betaPage } from "./src/beta.mjs";
 import { pricingPage } from "./src/pricing.mjs";
 import { legalPages } from "./src/legal.mjs";
+import { blogPages } from "./src/blog.mjs";
 
 const PREVIEW = process.argv.includes("--preview");
 const OUT = new URL("./dist/", import.meta.url).pathname;
@@ -158,7 +159,7 @@ function footer() {
   return `<footer class="ftr"><div class="wrap">
 <div class="ftr__top">
 <div class="ftr__brand"><a class="logo" href="${href("/")}"><img src="${asset("/assets/carvcam-icon.svg")}" alt="" width="28" height="28"><span class="wordmark">Carv<span>CAM</span></span></a><p>Design, prepare and carve on your LongMill or AltMill. One app, start to finished piece.</p></div>
-${col("Product", [["How it works", "/#how"], ["Features", "/features/"], ["Join the waitlist", "/beta/"], ["Pricing", "/pricing/"], ["Docs", "/docs/"], ["Quickstart", "/docs/quickstart/"], ["Best software for LongMill", "/best-cnc-software-for-longmill/"]])}
+${col("Product", [["How it works", "/#how"], ["Features", "/features/"], ["Join the waitlist", "/beta/"], ["Pricing", "/pricing/"], ["Docs", "/docs/"], ["Blog", "/blog/"], ["Quickstart", "/docs/quickstart/"], ["Best software for LongMill", "/best-cnc-software-for-longmill/"]])}
 ${col("Machines", machines.map((m) => [esc(m.name), `/machines/${m.slug}/`]))}
 ${col("Compare", comparisons.map((c) => [`<span class="ftr__long">CarvCAM </span>vs ${esc(c.name)}`, `/compare/carvcam-vs-${c.slug}/`]))}
 ${col("Learn", howtos.slice(0, 4).map((h) => [esc(h.short), `/learn/${h.slug}/`]))}
@@ -806,6 +807,7 @@ pricingPage({ layout, at, href, asset, esc });
 legalPages({ layout, at, esc });
 accountPages({ layout, at, href, asset, esc });
 betaPage({ layout, at, href, asset, esc });
+blogPages({ layout, at, href, asset, esc, md, shot, site, finalCta });
 notFound();
 
 await rm(OUT, { recursive: true, force: true });
@@ -847,11 +849,14 @@ ${[...group("/compare/"), ...group("/best-cnc-software")].map(line).join("\n")}
 ## Guides
 ${group("/learn/").map(line).join("\n")}
 
+## Blog
+${group("/blog/").map(line).join("\n")}
+
 ## Optional
 - [Home](${site.url}/index.md): ${mdPages.find((p) => p.path === "/").description}
 `,
 );
-await writeFile(join(OUT, "llms-full.txt"), [...group("/docs/"), ...group("/compare/"), ...group("/learn/")].map((p) => p.md).join("\n\n---\n\n"));
+await writeFile(join(OUT, "llms-full.txt"), [...group("/docs/"), ...group("/compare/"), ...group("/learn/"), ...group("/blog/")].map((p) => p.md).join("\n\n---\n\n"));
 // Robots: everything public is allowed, including AI crawlers and search agents. Content-Signal
 // (contentsignals.org) says how the content may be used: search, AI answers and AI training are all fine.
 const bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "CCBot", "Amazonbot", "Bingbot", "DuckAssistBot", "meta-externalagent", "MistralAI-User"];
