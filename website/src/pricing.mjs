@@ -2,6 +2,10 @@
 // Buttons start Stripe Checkout through assets/js/account.js; prices live in Stripe (lookup keys).
 import { supabase } from "./data.mjs";
 
+// Private beta: Pro and School prices and the 7-day trial offer stay off the site until the app opens (page, search title, structured data,
+// llms.txt and the agent skill). Set to true to show them again; the buy buttons are also switched on in account.js.
+export const PRICES_PUBLIC = false;
+
 export const plans = {
   free: {
     name: "Free",
@@ -53,7 +57,7 @@ const rules = [
   ["No machine-brand lock", "G-code for your machine, free, unlike Carbide Create Free."],
 ];
 
-const faq = [
+const allFaq = [
   ["Is CarvCAM really free?", "Yes. Design with text and shapes, V-carve, the full Sienci library, the verifier, simulation, running your machine and G-code export are free with no limit on cuts, and you can keep 3 projects. Pro adds importing artwork, copies, batch, costs, inlays and unlimited projects."],
   ["How does the free trial work?", "Create a free account and every Pro feature is unlocked for 7 days. No card, nothing to cancel: after 7 days you're back on Free and keep your projects. Upgrade any time from your account page."],
   ["What does lifetime mean?", "One payment of $179 unlocks Pro for as long as CarvCAM exists, including future Pro updates. No renewal."],
@@ -62,6 +66,8 @@ const faq = [
   ["Do prices include tax?", "Prices are in US dollars. Sales tax or VAT is added at checkout where it applies."],
   ["Can a school pay by invoice?", "Yes. Write to us with the name of the school and how many seats you need, and we'll send an invoice you can pay by card or bank transfer, net 30."],
 ];
+const priceQuestions = ["How does the free trial work?", "What does lifetime mean?", "Do prices include tax?"];
+const faq = PRICES_PUBLIC ? allFaq : allFaq.filter(([q]) => !priceQuestions.includes(q));
 
 export function pricingPage({ layout, at, href, asset, esc }) {
   const list = (pts) => `<ul class="ticks">${pts.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`;
@@ -80,25 +86,26 @@ export function pricingPage({ layout, at, href, asset, esc }) {
   };
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
   const { free, pro, school } = plans;
+  const price = (p) => (PRICES_PUBLIC ? `<p class="plan__price"><b>${p.price}</b> <span>${p.per}</span></p>` : `<p class="plan__price"><b style="font-size:28px">Price at launch</b></p>`);
 
   layout({
     path: at("/pricing/"),
-    title: "CarvCAM Pricing: Free, Pro $69/year or $179 lifetime",
-    description: "CarvCAM is free for design, V-carving, simulation and G-code with no limit on cuts. Pro adds artwork import, copies, batch from CSV, job prices, inlays and unlimited projects for $69 a year or $179 lifetime. Try it free for 7 days, no card.",
+    title: PRICES_PUBLIC ? "CarvCAM Pricing: Free, Pro $69/year or $179 lifetime" : "CarvCAM Plans: What's Free and What Pro Adds",
+    description: !PRICES_PUBLIC ? "CarvCAM is in private beta. See what the Free plan includes, what Pro and School add, and join the waitlist. Pro and School prices come at launch." : "CarvCAM is free for design, V-carving, simulation and G-code with no limit on cuts. Pro adds artwork import, copies, batch from CSV, job prices, inlays and unlimited projects for $69 a year or $179 lifetime. Try it free for 7 days, no card.",
     crumbs: [["Home", "/"], ["Pricing", "/pricing/"]],
-    schema: [offers, faqLd],
+    schema: PRICES_PUBLIC ? [offers, faqLd] : [faqLd],
     body: `<section class="pricing" data-account="pricing">
 <div class="wrap">
-<div class="sec-head" style="text-align:center"><span class="eyebrow">Pricing</span><h1>Design, check and carve for free.</h1><p class="lede">Pay when you need more: your own artwork, copies and batches, job prices, inlays and unlimited projects. Try Pro free for 7 days, no card.</p></div>
+<div class="sec-head" style="text-align:center"><span class="eyebrow">Pricing</span><h1>Design, check and carve for free.</h1><p class="lede">Pay when you need more: your own artwork, copies and batches, job prices, inlays and unlimited projects.${PRICES_PUBLIC ? " Try Pro free for 7 days, no card." : ""}</p></div>
 <div class="plans">
 <article class="plan"><h2>${free.name}</h2><p class="plan__price"><b>${free.price}</b> <span>${free.per}</span></p><p class="plan__lead">${esc(free.lead)}</p>
 <a class="btn btn--block plan__second" data-wl="pricing" href="${href("/beta/")}">Join the beta waitlist</a>${list(free.points)}</article>
-<article class="plan plan--pro"><span class="plan__badge">7 days free · no card</span><h2>${pro.name}</h2><p class="plan__price"><b>${pro.price}</b> <span>${pro.per}</span></p><p class="plan__alt">${esc(pro.alt)}</p><p class="plan__lead">${esc(pro.lead)}</p>
+<article class="plan plan--pro">${PRICES_PUBLIC ? `<span class="plan__badge">7 days free · no card</span>` : ""}<h2>${pro.name}</h2>${price(pro)}${PRICES_PUBLIC ? `<p class="plan__alt">${esc(pro.alt)}</p>` : ""}<p class="plan__lead">${esc(pro.lead)}</p>
 <a class="btn btn--primary btn--block" href="${href("/beta/")}" data-wl="pricing-trial" data-trial>Join the beta waitlist</a>
-<button type="button" class="btn btn--block plan__second" disabled>Buy yearly · $69</button>
-<button type="button" class="btn btn--block plan__second" disabled>Buy lifetime · $179</button>
+${PRICES_PUBLIC ? `<button type="button" class="btn btn--block plan__second" disabled>Buy yearly · $69</button>
+<button type="button" class="btn btn--block plan__second" disabled>Buy lifetime · $179</button>` : ""}
 <p class="plan__lead" style="margin-top:10px">Purchases open after the private beta. Beta testers get Pro free.</p>${list(["Everything in Free, plus:", ...pro.points])}<p class="plan__lead" style="margin-top:14px">Coming to Pro, included when they ship:</p>${list(pro.coming)}</article>
-<article class="plan"><h2>${esc(school.name)}</h2><p class="plan__price"><b>${school.price}</b> <span>${school.per}</span></p><p class="plan__lead">${esc(school.lead)}</p>
+<article class="plan"><h2>${esc(school.name)}</h2>${price(school)}<p class="plan__lead">${esc(school.lead)}</p>
 <button type="button" class="btn btn--block" disabled>Buy for my school</button>
 <a class="plan__link" href="mailto:hello@carvcam.com?subject=CarvCAM%20school%20invoice">Need an invoice or PO? Write to us</a>${list(school.points)}</article>
 </div>
