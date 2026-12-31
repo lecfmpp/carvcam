@@ -120,6 +120,7 @@ export function blogPages({ layout, at, href, asset, esc, md, shot, site, finalC
       crumbs: [["Home", "/"], ["Blog", "/blog/"], [p.short, url(p)]],
       ogImage: { url: site.url + og, alt: p.cover.alt, width: 1200, height: 630 },
       images: used.map((i) => site.url + src(i, 1280)),
+      lastmod: p.updated || p.date,
       schema: [
         { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated || p.date, image: used.map((i) => ({ "@type": "ImageObject", contentUrl: site.url + src(i, 1280), url: site.url + src(i, 1280), width: 1280, height: 1600, caption: i.alt, creditText: "CarvCAM", creator: org, copyrightNotice: "CarvCAM" })), mainEntityOfPage: site.url + url(p), author: org, publisher: org },
         ...(faq ? [faqLd(faq[1])] : []),

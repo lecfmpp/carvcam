@@ -59,7 +59,7 @@ try {
   if (u?.id && window.rastro) rastro("identify", u.id, { email: u.email || null, name: u.user_metadata?.full_name || null });
 } catch {}</script>`;
 
-function layout({ path, title, description, body, schema = [], crumbs = null, head = "", index = true, ogImage = null, images = [] }) {
+function layout({ path, title, description, body, schema = [], crumbs = null, head = "", index = true, ogImage = null, images = [], lastmod = null }) {
   at(path);
   const canonical = site.url + path;
   const ld = [...schema];
@@ -119,7 +119,7 @@ ${footer()}
 ${VISIFLOW_EVENTS}
 </body>
 </html>`;
-  pages.push({ path, html, title, description, body, index, images });
+  pages.push({ path, html, title, description, body, index, images, lastmod });
 }
 
 /* ---------------- Agent-ready: Markdown for every page, llms.txt and llms-full.txt ---------------- */
@@ -823,8 +823,11 @@ await cp(new URL("./src/styles.css", import.meta.url).pathname, join(OUT, "asset
 // Fonts for the CAM engine in the MCP server (netlify/functions/mcp.mts loads them from the site).
 await cp(new URL("../cam-engine/fonts/", import.meta.url).pathname, join(OUT, "assets/cam-fonts"), { recursive: true });
 const urls = pages.filter((p) => !p.path.endsWith(".html") && p.index);
-const TODAY = new Date().toISOString().slice(0, 10);
-await writeFile(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map((p) => `<url><loc>${site.url}${p.path}</loc><lastmod>${TODAY}</lastmod>${p.images.map((i) => `<image:image><image:loc>${i}</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
+// lastmod only where the real date is known: a build date on every page teaches search engines to ignore it.
+// IndexNow (Bing and others): the key is public by design, served at the site root.
+const INDEXNOW = "722eeceaaa136ca81bdd3bcefae37646";
+await writeFile(join(OUT, `${INDEXNOW}.txt`), INDEXNOW);
+await writeFile(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map((p) => `<url><loc>${site.url}${p.path}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ""}${p.images.map((i) => `<image:image><image:loc>${i}</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
 // Markdown for every page + indexes for agents
 const mdPages = urls.map((p) => ({ ...p, md: `# ${p.title}\n\n> ${p.description}\n\nSource: ${site.url}${p.path}\n\n${htmlToMd(p.body, p.path)}\n` }));
 for (const p of mdPages) await writeFile(join(OUT, p.path, "index.md"), p.md);
