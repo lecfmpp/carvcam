@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { faq, features, howtos, machines, nav, site } from "./src/data.mjs";
-import { comparisons, others, sienciRecs } from "./src/compare.mjs";
+import { guide, comparisons, others, sienciRecs } from "./src/compare.mjs";
 import { docSections, docs } from "./src/docs.mjs";
 import { accountPages } from "./src/account.mjs";
 import { betaPage } from "./src/beta.mjs";
@@ -306,6 +306,7 @@ function machinePages() {
     const others = machines.filter((x) => x !== m);
     layout({
       path: at(`/machines/${m.slug}/`),
+      lastmod: m.updated,
       title: `${m.title} | CarvCAM`,
       description: m.description,
       crumbs: [["Home", "/"], ["Machines", "/machines/"], [m.name, `/machines/${m.slug}/`]],
@@ -361,6 +362,7 @@ function featurePages() {
     const guides = howtos.filter((h) => h.related.includes(f.slug));
     layout({
       path: at(`/features/${f.slug}/`),
+      lastmod: f.updated,
       title: `${f.title} | CarvCAM`,
       description: f.description,
       crumbs: [["Home", "/"], ["Features", "/features/"], [f.name, `/features/${f.slug}/`]],
@@ -410,9 +412,13 @@ const CARV_FLOW = ["Design in CarvCAM", "Pick a speed (toolpaths and checks are 
 const flowLane = (name, steps, us) => `<div class="vflow__lane${us ? " us" : ""}"><b class="vflow__name">${esc(name)}</b><ol>${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><span class="vflow__count">${steps.length} steps${us ? " · 1 app" : ""}</span></div>`;
 
 function comparePages() {
-  const checked = "October 27, 2026";
+  const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  const FIRST_CHECK = "2026-10-27";
+  const newest = comparisons.map((c) => c.updated).filter(Boolean).sort().pop();
+  const checked = longDate(FIRST_CHECK);
   layout({
     path: at("/compare/"),
+    lastmod: newest,
     title: "CarvCAM vs Easel, gSender, Carbide Create, VCarve, Fusion 360 and Carveco",
     description: "Side-by-side comparisons of CarvCAM with Easel, gSender, Carbide Create, VCarve, Fusion 360 and Carveco Maker for LongMill and AltMill owners, with prices, limits and sources checked October 2026.",
     crumbs: [["Home", "/"], ["Compare", "/compare/"]],
@@ -434,13 +440,15 @@ function comparePages() {
     const { list, cite } = citer();
     const toc = [["verdict", "The short answer"], ["glance", "At a glance"], ["workflow", "The workflow"], ["features", "Feature by feature"], ["pricing", "Pricing"], ["see-it", "See CarvCAM"], ["reports", "What owners report"], ["stronger", `Where ${c.name} wins`], ["switch", "Switching"], ["faq", "FAQ"]];
     const allFaq = [...c.faq];
+    const checked = longDate(c.updated || FIRST_CHECK);
     layout({
       path: at(vsUrl(c)),
+      lastmod: c.updated,
       title: `${c.title} | CarvCAM`,
       description: c.description,
       crumbs: [["Home", "/"], ["Compare", "/compare/"], [`CarvCAM vs ${c.name}`, vsUrl(c)]],
       schema: [
-        { "@context": "https://schema.org", "@type": "Article", headline: c.title, description: c.description, datePublished: "2026-10-27", dateModified: "2026-10-27", author: { "@type": "Organization", name: "CarvCAM", url: site.url }, publisher: { "@type": "Organization", name: "CarvCAM", url: site.url }, mainEntityOfPage: site.url + vsUrl(c), about: [{ "@type": "SoftwareApplication", name: "CarvCAM", operatingSystem: "Windows, macOS, Linux" }, { "@type": "SoftwareApplication", name: c.name, publisher: c.maker }], citation: c.sources.map((s) => s.url) },
+        { "@context": "https://schema.org", "@type": "Article", headline: c.title, description: c.description, datePublished: FIRST_CHECK, dateModified: c.updated || FIRST_CHECK, author: { "@type": "Organization", name: "CarvCAM", url: site.url }, publisher: { "@type": "Organization", name: "CarvCAM", url: site.url }, mainEntityOfPage: site.url + vsUrl(c), about: [{ "@type": "SoftwareApplication", name: "CarvCAM", operatingSystem: "Windows, macOS, Linux" }, { "@type": "SoftwareApplication", name: c.name, publisher: c.maker }], citation: c.sources.map((s) => s.url) },
         faqLd(allFaq),
       ],
       body: `<section class="vhero"><div class="wrap">
@@ -532,15 +540,16 @@ ${finalCta()}`,
   const rec = sienciRecs.find((r) => /most of our customers/.test(r.text));
   layout({
     path: at("/best-cnc-software-for-longmill/"),
+    lastmod: guide.updated,
     title: "Best CNC Software for LongMill and AltMill (2026 Guide)",
     description: "What software a LongMill or AltMill needs, explained simply: design, CAM and sender. Prices, limits and the best pick for beginners, sign makers and 3D work, checked October 2026.",
     crumbs: [["Home", "/"], ["Best CNC software for LongMill", "/best-cnc-software-for-longmill/"]],
     schema: [
-      { "@context": "https://schema.org", "@type": "Article", headline: "Best CNC Software for LongMill and AltMill (2026)", datePublished: "2026-10-27", dateModified: "2026-10-27", author: { "@type": "Organization", name: "CarvCAM" } },
+      { "@context": "https://schema.org", "@type": "Article", headline: "Best CNC Software for LongMill and AltMill (2026)", datePublished: FIRST_CHECK, dateModified: guide.updated || FIRST_CHECK, author: { "@type": "Organization", name: "CarvCAM" } },
       { "@context": "https://schema.org", "@type": "ItemList", itemListElement: ["CarvCAM", ...comparisons.map((c) => c.name), ...others.map((o) => o.name)].map((n, i) => ({ "@type": "ListItem", position: i + 1, name: n })) },
     ],
     body: `<section class="vhero"><div class="wrap">
-<span class="eyebrow">Guide · Updated ${checked}</span>
+<span class="eyebrow">Guide · Updated ${longDate(guide.updated || FIRST_CHECK)}</span>
 <h1>Best CNC software for LongMill and AltMill</h1>
 <p class="lede">Every CNC job needs three things: a design, toolpaths (CAM) and a program that runs the machine (a sender). You can use three programs, or one that does all three. Here's how the popular options stack up for Sienci owners.</p>
 <nav class="vtoc" aria-label="On this page"><a href="#picks">Quick picks</a><a href="#parts">Design, CAM, sender</a><a href="#options">All options</a><a href="#choose">How to choose</a></nav>
@@ -595,6 +604,7 @@ function learnPages() {
     const rel = features.filter((f) => h.related.includes(f.slug));
     layout({
       path: at(`/learn/${h.slug}/`),
+      lastmod: h.updated,
       title: `${h.title} | CarvCAM`,
       description: h.description,
       crumbs: [["Home", "/"], ["Learn", "/learn/"], [h.short, `/learn/${h.slug}/`]],

@@ -5,6 +5,11 @@
 import { readFileSync } from "node:fs";
 
 const research = JSON.parse(readFileSync(new URL("./research/competitors.json", import.meta.url), "utf8"));
+// When you improve a page, date it: updated: "YYYY-MM-DD" in its entry (here, and in machines, features and howtos in data.mjs).
+// It shows on comparisons and the guide, and goes to the structured data and the sitemap. On a comparison it also means
+// "facts checked that day", so re-check prices and limits at the sources first.
+export const guide = { updated: null }; // /best-cnc-software-for-longmill/
+
 export const researchChecked = research.checked;
 export const sienciRecs = research.sienci_recommendations;
 const R = Object.fromEntries(research.competitors.map((c) => [c.slug, c]));
