@@ -24,6 +24,7 @@ export const posts = [
       ["p", "A flat end mill leaves an even floor at the depth you choose. It is the usual choice for most text and icons. If a detail is thinner than the bit, CarvCAM says so and offers the fix, such as using a 1/16″ bit."],
       ["h2", "Two other ways to make a name stand out"],
       ["p", "**Raised** lowers the background around the item so it stands up, which suits bold names and logos. **Cut through** goes all the way through along the inside of the shape and leaves a hole, for stencils and hanging holes. Both work with a 1/8″ flat end mill."],
+      ["p", "A V-bit also makes inlays: a pocket in one board and a mirrored plug in a contrasting wood. See [V-carve inlay](/features/v-carve-inlay/) (a Pro tool, with a free example)."],
       ["h2", "How to switch in CarvCAM"],
       ["p", "Choose the item's **Style** in its options. With **Engraved** selected, pick a V-bit in **Wood & bit** and it becomes a V-carve. The full list of styles is in the [cut styles guide](/docs/cut-styles/)."],
       ["h2", "Make the sign"],
