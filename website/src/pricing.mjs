@@ -2,7 +2,7 @@
 // Buttons start Stripe Checkout through assets/js/account.js; prices live in Stripe (lookup keys).
 import { supabase } from "./data.mjs";
 
-// Private beta: Pro and School prices stay off the site until the app opens (page, search title, structured data,
+// Private beta: Pro and School prices and the 7-day trial offer stay off the site until the app opens (page, search title, structured data,
 // llms.txt and the agent skill). Set to true to show them again; the buy buttons are also switched on in account.js.
 export const PRICES_PUBLIC = false;
 
@@ -66,7 +66,7 @@ const allFaq = [
   ["Do prices include tax?", "Prices are in US dollars. Sales tax or VAT is added at checkout where it applies."],
   ["Can a school pay by invoice?", "Yes. Write to us with the name of the school and how many seats you need, and we'll send an invoice you can pay by card or bank transfer, net 30."],
 ];
-const priceQuestions = ["What does lifetime mean?", "Do prices include tax?"];
+const priceQuestions = ["How does the free trial work?", "What does lifetime mean?", "Do prices include tax?"];
 const faq = PRICES_PUBLIC ? allFaq : allFaq.filter(([q]) => !priceQuestions.includes(q));
 
 export function pricingPage({ layout, at, href, asset, esc }) {
@@ -96,11 +96,11 @@ export function pricingPage({ layout, at, href, asset, esc }) {
     schema: PRICES_PUBLIC ? [offers, faqLd] : [faqLd],
     body: `<section class="pricing" data-account="pricing">
 <div class="wrap">
-<div class="sec-head" style="text-align:center"><span class="eyebrow">Pricing</span><h1>Design, check and carve for free.</h1><p class="lede">Pay when you need more: your own artwork, copies and batches, job prices, inlays and unlimited projects. Try Pro free for 7 days, no card.</p></div>
+<div class="sec-head" style="text-align:center"><span class="eyebrow">Pricing</span><h1>Design, check and carve for free.</h1><p class="lede">Pay when you need more: your own artwork, copies and batches, job prices, inlays and unlimited projects.${PRICES_PUBLIC ? " Try Pro free for 7 days, no card." : ""}</p></div>
 <div class="plans">
 <article class="plan"><h2>${free.name}</h2><p class="plan__price"><b>${free.price}</b> <span>${free.per}</span></p><p class="plan__lead">${esc(free.lead)}</p>
 <a class="btn btn--block plan__second" data-wl="pricing" href="${href("/beta/")}">Join the beta waitlist</a>${list(free.points)}</article>
-<article class="plan plan--pro"><span class="plan__badge">7 days free · no card</span><h2>${pro.name}</h2>${price(pro)}${PRICES_PUBLIC ? `<p class="plan__alt">${esc(pro.alt)}</p>` : ""}<p class="plan__lead">${esc(pro.lead)}</p>
+<article class="plan plan--pro">${PRICES_PUBLIC ? `<span class="plan__badge">7 days free · no card</span>` : ""}<h2>${pro.name}</h2>${price(pro)}${PRICES_PUBLIC ? `<p class="plan__alt">${esc(pro.alt)}</p>` : ""}<p class="plan__lead">${esc(pro.lead)}</p>
 <a class="btn btn--primary btn--block" href="${href("/beta/")}" data-wl="pricing-trial" data-trial>Join the beta waitlist</a>
 ${PRICES_PUBLIC ? `<button type="button" class="btn btn--block plan__second" disabled>Buy yearly · $69</button>
 <button type="button" class="btn btn--block plan__second" disabled>Buy lifetime · $179</button>` : ""}

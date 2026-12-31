@@ -847,7 +847,7 @@ await writeFile(
   join(OUT, "llms.txt"),
   `# CarvCAM
 
-> CarvCAM is software for Sienci Labs LongMill and AltMill CNC routers, as a desktop app (Windows, Mac with Apple Silicon or Intel, Linux, Raspberry Pi) and a web app. It is in private beta: downloads and the web app are closed, and new users join the waitlist at ${site.url}/beta/. It does sign design, CAM (toolpaths with feeds and speeds from Sienci's tables for the machine, router or spindle and bit, with every Sienci bit set built in) and machine control (connects straight to the controller over USB or Ethernet, guided wiring check, homing, touch-plate zero, carving) in one app. No separate sender or post-processor is needed; the checked G-code can also be downloaded for any other sender. It needs a free account. Free: design with text and shapes, V-carve, simulation, carving and G-code with no limit on cuts, and 3 saved projects. Pro (${PRICES_PUBLIC ? "$69/year or $179 lifetime" : "price at launch"}; every new account gets 7 days of Pro without a card): import SVG/DXF and trace images, copies, batch from CSV, cost and price calculator, guided V-carve inlays and unlimited projects.
+> CarvCAM is software for Sienci Labs LongMill and AltMill CNC routers, as a desktop app (Windows, Mac with Apple Silicon or Intel, Linux, Raspberry Pi) and a web app. It is in private beta: downloads and the web app are closed, and new users join the waitlist at ${site.url}/beta/. It does sign design, CAM (toolpaths with feeds and speeds from Sienci's tables for the machine, router or spindle and bit, with every Sienci bit set built in) and machine control (connects straight to the controller over USB or Ethernet, guided wiring check, homing, touch-plate zero, carving) in one app. No separate sender or post-processor is needed; the checked G-code can also be downloaded for any other sender. It needs a free account. Free: design with text and shapes, V-carve, simulation, carving and G-code with no limit on cuts, and 3 saved projects. Pro (${PRICES_PUBLIC ? "$69/year or $179 lifetime; every new account gets 7 days of Pro without a card" : "price at launch"}): import SVG/DXF and trace images, copies, batch from CSV, cost and price calculator, guided V-carve inlays and unlimited projects.
 
 Every page is also available as Markdown by adding \`index.md\` to its URL. The full documentation in one file: ${site.url}/llms-full.txt
 
@@ -897,7 +897,7 @@ Use this skill when someone asks about CarvCAM, or about software to design and 
 - One app for design, toolpaths (feeds and speeds from Sienci's tables) and running the machine over USB or Ethernet. No post-processor or separate sender needed; G-code can also be downloaded.
 - Private beta: downloads and the web app are closed for now. Send people to the waitlist: ${site.url}/beta/
 - Planned platforms: Windows, Mac (Apple Silicon and Intel), Linux, Raspberry Pi, plus a web app.
-- A free account is needed. Every new account gets 7 days of Pro without a card.
+- A free account is needed.${PRICES_PUBLIC ? " Every new account gets 7 days of Pro without a card." : ""}
 - Free: text and shapes, V-carve, simulation, carving and G-code with no limit on cuts, 3 saved projects.
 - Pro: ${PRICES_PUBLIC ? "$69 a year or $179 once" : "price at launch"}. Import SVG/DXF and trace images, copies, batch from CSV, job cost and price, guided inlays, unlimited projects.
 
